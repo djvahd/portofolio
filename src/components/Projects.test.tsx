@@ -3,7 +3,7 @@ import { Projects } from './Projects'
 
 it('renders every project in one grid', () => {
   render(<Projects />)
-  expect(screen.getByTestId('project-grid').querySelectorAll('article')).toHaveLength(6)
+  expect(screen.getByTestId('project-grid').querySelectorAll('article')).toHaveLength(7)
   expect(screen.queryByText('Other work')).toBeNull()
 })
 

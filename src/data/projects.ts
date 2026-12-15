@@ -122,4 +122,22 @@ export const projects: Project[] = [
         'A working demo with checkout, payment and shipping, covered by 232 automated backend tests.',
     },
   },
+  {
+    slug: 'belajar-aljabar-linear',
+    title: 'Belajar Aljabar Linear',
+    role: 'Design & build',
+    year: '2026',
+    description: 'A game-style website for learning linear algebra in Bahasa Indonesia.',
+    image: '/images/projects/belajar-aljabar-linear.webp',
+    liveUrl: 'https://belajar-aljabar-linear.pages.dev',
+    note: 'Site in Indonesian',
+    caseStudy: {
+      problem:
+        'Linear algebra is a first-year course many students struggle with, and most material is dry slides or English-only textbooks.',
+      built:
+        '21 lessons across 7 chapters with quick checks, plus an adventure mode of 66 missions where students help pixel-art villagers by writing row operations and computing matrices, guided by a fox mascot named Vektor. XP, levels and streaks are saved in the browser, so there is no server or account.',
+      result:
+        'Page changes slide without a loading pause, the site works on phones with a bottom tab bar, and sound effects and a theme song are generated in code with no audio files. A 60-page PDF of lessons, exercises and answers is built from the same content.',
+    },
+  },
 ]
