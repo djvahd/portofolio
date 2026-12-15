@@ -44,6 +44,7 @@ describe('projects', () => {
       'arsipia',
       'photobooth',
       'harmoni-clothing',
+      'belajar-aljabar-linear',
     ])
   })
 

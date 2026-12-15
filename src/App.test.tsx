@@ -16,7 +16,7 @@ it('renders every section in order', () => {
     'About',
     'Contact',
   ])
-  expect(screen.getAllByRole('article')).toHaveLength(6)
+  expect(screen.getAllByRole('article')).toHaveLength(7)
 })
 
 it('keeps everything after the hero in the opposite theme', () => {
