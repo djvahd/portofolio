@@ -7,6 +7,7 @@ export interface Project {
   image: string
   liveUrl: string | null
   note: string | null
+  download?: { href: string; label: string }
   caseStudy: { problem: string; built: string; result: string } | null
 }
 
@@ -138,6 +139,29 @@ export const projects: Project[] = [
         '21 lessons across 7 chapters with quick checks, plus an adventure mode of 66 missions where students help pixel-art villagers by writing row operations and computing matrices, guided by a fox mascot named Vektor. XP, levels and streaks are saved in the browser, so there is no server or account.',
       result:
         'Page changes slide without a loading pause, the site works on phones with a bottom tab bar, and sound effects and a theme song are generated in code with no audio files. A 60-page PDF of lessons, exercises and answers is built from the same content.',
+    },
+  },
+  {
+    slug: 'rapi-rapi',
+    title: 'rapi-rapi',
+    role: 'Design & build',
+    year: '2026',
+    description:
+      'An Android app for clearing out a phone gallery of about 36,000 photos, one swipe at a time.',
+    image: '/images/projects/rapi-rapi.webp',
+    liveUrl: null,
+    note: 'Android app',
+    download: {
+      href: '/downloads/rapi-rapi-v1.0.apk',
+      label: 'Download APK (v1.0, 3 MB, Android 11+)',
+    },
+    caseStudy: {
+      problem:
+        'Years of photos pile up on a phone, and going through tens of thousands of them in the stock gallery is slow enough that nobody does it.',
+      built:
+        'A Kotlin and Jetpack Compose app where each photo is a card: swipe to keep, queue for deletion or like, and undo the last move. A gallery view adds filters, sorting and date groups.',
+      result:
+        'Nothing is deleted while swiping. Photos only leave the phone after you review the delete queue and confirm it, and that step is permanent.',
     },
   },
 ]

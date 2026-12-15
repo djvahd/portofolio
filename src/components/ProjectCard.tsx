@@ -42,7 +42,7 @@ function CardBody({ project }: { project: Project }) {
           >
             ↗
           </span>
-        ) : (
+        ) : project.download ? null : (
           <span className="shrink-0 text-sm text-muted">Live link coming soon</span>
         )}
       </div>
@@ -66,6 +66,15 @@ export function ProjectCard({ project }: { project: Project }) {
         <div>
           <CardBody project={project} />
         </div>
+      )}
+      {project.download && (
+        <a
+          href={project.download.href}
+          download
+          className="mt-5 inline-block rounded-full bg-fg px-6 py-3 font-medium text-bg transition-opacity hover:opacity-80"
+        >
+          {project.download.label}
+        </a>
       )}
     </article>
   )

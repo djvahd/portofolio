@@ -45,6 +45,7 @@ describe('projects', () => {
       'photobooth',
       'harmoni-clothing',
       'belajar-aljabar-linear',
+      'rapi-rapi',
     ])
   })
 
@@ -67,6 +68,7 @@ describe('projects', () => {
       expect(p.image).toBe(`/images/projects/${p.slug}.webp`)
       expect(existsSync(`public${p.image}`)).toBe(true)
       expect(p.liveUrl === null || /^(https:\/\/|\/demos\/)/.test(p.liveUrl)).toBe(true)
+      if (p.download) expect(existsSync(`public${p.download.href}`)).toBe(true)
     }
   })
 
