@@ -30,6 +30,18 @@ it('shows a coming-soon note and no link without a live URL', () => {
   expect(screen.getByText('Developer · 2026')).toBeInTheDocument()
 })
 
+it('shows a download button instead of the coming-soon note', () => {
+  render(
+    <ProjectCard
+      project={{ ...base, download: { href: '/downloads/demo.apk', label: 'Download APK' } }}
+    />,
+  )
+  const link = screen.getByRole('link', { name: 'Download APK' })
+  expect(link).toHaveAttribute('href', '/downloads/demo.apk')
+  expect(link).toHaveAttribute('download')
+  expect(screen.queryByText('Live link coming soon')).toBeNull()
+})
+
 it('adds the note to the role line', () => {
   render(<ProjectCard project={{ ...base, note: 'Site in Indonesian' }} />)
   expect(screen.getByText('Developer · 2026 · Site in Indonesian')).toBeInTheDocument()
