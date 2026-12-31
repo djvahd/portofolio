@@ -32,7 +32,7 @@ Kerjakan di branch `fitur/dua-sisi`, bukan `master`, supaya web yang online tida
 
 Alurnya:
 
-1. Hero terbelah dua: kiri foto berjas, kanan karakter ilustrasi. Garis batas ikut kursor (laptop) atau jari (HP).
+1. Hero terbelah dua: kiri foto berjas, kanan karakter ilustrasi. Sisi yang ditunjuk kursor melebar (laptop), atau garis batasnya digeser dengan jari (HP).
 2. Klik satu sisi, sisi itu menyapu layar, lalu isi halaman di bawahnya mengikuti sisi itu.
 3. Kalau langsung scroll tanpa memilih, otomatis masuk ke sisi fun.
 4. Tombol kecil di pojok (setengah jas, setengah karakter) membalik sisi kapan saja. Pengunjung tetap di bagian yang sama.
@@ -84,7 +84,47 @@ Urutan bagian sama di kedua sisi supaya tombol balik berfungsi.
 | Perjalanan (`journey`) | Galeri foto OSIS, FKO, dan event yang bergeser ke samping | Daftar pengalaman, kepemimpinan, dan prestasi |
 | Proyek (`work`) | Daftar isi per kategori, tiap proyek punya adegan kecil | Meja kerja yang bendanya bisa diklik + tombol "lihat semua" |
 | Keahlian (`skills`) | Layanan dan proses: dengar, rancang, bangun, rilis | Ikon keahlian per kelompok: web, pemrograman & data, desain, multimedia |
-| Kontak (`contact`) | Kalimat santai + form, karakter melambai | "Let's talk", Download CV, email, LinkedIn |
+| Kontak (`contact`) | Kalimat santai buatan sendiri + form, karakter melambai | "Let's talk", Download CV, email, LinkedIn |
+
+### Sketsa
+
+Sketsa ini menunjukkan **susunan dan ide**, bukan desain akhir. Karakter, font, dan warna kuning masih sementara. Link di bawah tiap sketsa menunjukkan contoh aslinya.
+
+**Hero**
+
+![Tiga adegan hero: terbelah dua, sisi yang ditunjuk melebar, lalu satu sisi memenuhi layar](../assets/dua-sisi/1-hero.svg)
+
+Lihat aslinya: [landonorris.com](https://landonorris.com), gerakkan kursor di wajahnya. [Naufal](https://cv-monecruz.vercel.app), kata raksasa di belakang karakter dan kolase foto saat mulai scroll. [Reel ux_by_ayush](https://www.instagram.com/reel/DhcHaC1zo5-/), kata yang berganti.
+
+**Tentang**
+
+![Tentang: zoom ke wajah dengan stiker di sisi fun, kartu ID dan profil di sisi formal](../assets/dua-sisi/2-tentang.svg)
+
+Lihat aslinya: [Senbuzy](https://about.senbuzy.com), scroll pelan dari awal. [Kenza](https://kenzakarly.com), bagian 01 about, tarik dan klik kartunya.
+
+**Perjalanan**
+
+![Perjalanan: galeri foto yang bergeser di sisi fun, daftar pengalaman di sisi formal](../assets/dua-sisi/3-perjalanan.svg)
+
+Lihat aslinya: [Naufal](https://cv-monecruz.vercel.app), galeri prestasi tepat setelah hero. [Kenza](https://kenzakarly.com), kolom Experience.
+
+**Proyek**
+
+![Proyek: daftar isi dan adegan swipe di sisi fun, meja kerja di sisi formal](../assets/dua-sisi/4-proyek.svg)
+
+Lihat aslinya: [Naufal](https://cv-monecruz.vercel.app), Table of Contents lalu Mobile Apps. [Kenza](https://kenzakarly.com/#work), arahkan kursor ke benda di meja.
+
+**Keahlian**
+
+![Keahlian: empat langkah kerja di sisi fun, daftar keahlian per kelompok di sisi formal](../assets/dua-sisi/5-keahlian.svg)
+
+Lihat aslinya: [Code of Sagar](https://codeofsagar.in), bagian layanan dan cara kerja. [Kenza](https://kenzakarly.com), ikon software di bawah profil.
+
+**Kontak**
+
+![Kontak: karakter melambai dan form di sisi fun, tombol CV di sisi formal](../assets/dua-sisi/6-kontak.svg)
+
+Lihat aslinya: [Naufal](https://cv-monecruz.vercel.app), bagian Thank You paling bawah. [Kenza](https://kenzakarly.com), bagian 03 contact.
 
 ### Bahan isi yang sudah ada
 
@@ -157,8 +197,8 @@ src/
 
 - Dua lapisan dengan ukuran dan posisi yang persis sama. Lapisan atas dipotong dengan `clip-path` mengikuti posisi batas.
 - Foto: `public/images/hero-cutout.webp`, rasio 900 × 1137. **Karakter harus memakai kanvas yang sama**, dengan mata, dagu, dan bahu di posisi yang sama. Kalau meleset, ilusinya rusak.
-- Batas bergerak halus dengan easing, tidak menempel kaku ke kursor.
-- HP: batas digeser dengan jari secara horizontal; scroll vertikal harus tetap jalan (`touch-action: pan-y`).
+- Laptop: sisi yang ditunjuk kursor melebar, jadi batas bergerak **berlawanan** arah kursor. Kursor ke kanan, sisi fun membesar. Gerakannya halus dengan easing.
+- HP: batas mengikuti jari dan digeser dengan jari secara horizontal; scroll vertikal harus tetap jalan (`touch-action: pan-y`).
 - Keyboard: dua sisi berupa link atau tombol sungguhan dengan label jelas.
 - Reduced motion: batas diam di tengah, pergantian sisi tanpa sapuan.
 - Efek geser hanya di hero. Bagian lain cukup berganti dengan sapuan singkat.
@@ -184,7 +224,7 @@ src/
 
 ### Tahap 1: prototipe hero (mulai dari sini)
 - [ ] `SplitHero` dengan foto asli dan **karakter sementara** di kanvas yang sama.
-- [ ] Batas ikut kursor dan jari.
+- [ ] Sisi yang ditunjuk kursor melebar; di HP batas digeser dengan jari.
 - [ ] Klik sisi → sapuan → `useSide` dan alamat berubah.
 - [ ] Kata raksasa DEVELOPER → DESIGNER di belakang karakter.
 - [ ] Di bawahnya, tiap sisi cukup berisi satu bagian contoh dengan warnanya.
