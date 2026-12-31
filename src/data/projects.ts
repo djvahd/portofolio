@@ -93,7 +93,7 @@ export const projects: Project[] = [
     description:
       "A browser photobooth for a client's event. Guests take their photos on the spot and every photo uploads automatically.",
     image: '/images/projects/photobooth.webp',
-    liveUrl: 'https://photobooth-webapp.netlify.app/',
+    liveUrl: 'https://photobooth-webapp.pages.dev/',
     note: 'Site in Indonesian',
     caseStudy: {
       problem:
