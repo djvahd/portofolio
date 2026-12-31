@@ -1,7 +1,9 @@
 # Rencana: Portofolio Dua Sisi
 
 Tanggal: 1 Januari 2027 · Pemilik: Adriel · Repo: https://github.com/djvahd/portofolio
-Status: **rencana, belum ada kode yang diubah**
+Status: **sistem desain disetujui, hero belum dibuat** (diperbarui 1 Januari 2027)
+
+Sistem desain: https://claude.ai/artifact/3uWPWZ4GTghGmiFERuu5vF (privat, buka dengan akun Claude Adriel). Kalau rencana ini dan sistem desain berbeda, sistem desain yang diikuti.
 
 ## Cara melanjutkan di laptop lain
 
@@ -32,11 +34,12 @@ Kerjakan di branch `fitur/dua-sisi`, bukan `master`, supaya web yang online tida
 
 Alurnya:
 
-1. Hero terbelah dua: kiri foto berjas, kanan karakter ilustrasi. Sisi yang ditunjuk kursor melebar (laptop), atau garis batasnya digeser dengan jari (HP).
-2. Klik satu sisi, sisi itu menyapu layar, lalu isi halaman di bawahnya mengikuti sisi itu.
-3. Kalau langsung scroll tanpa memilih, otomatis masuk ke sisi fun.
-4. Tombol kecil di pojok (setengah jas, setengah karakter) membalik sisi kapan saja. Pengunjung tetap di bagian yang sama.
-5. Link langsung untuk recruiter: `/?sisi=formal`. Untuk klien: `/?sisi=fun`.
+1. Hero satu layar penuh. **Developer berjas tampil dulu**, dengan kata raksasa "Developer" di belakangnya.
+2. Bentuk cair mengikuti kursor dan membuka **Designer berjaket merah** di posisi yang sama. Di HP bentuknya bergerak sendiri dan mengikuti sentuhan.
+3. **"Work with me"** (tombol utama, merah, kanan) masuk ke fun. **"Hire me"** (tombol kedua, kiri) masuk ke formal. Sisi yang dipilih menyapu layar dengan bentuk cair yang sama.
+4. Kalau langsung scroll tanpa memilih, pengunjung masuk ke formal.
+5. Tombol meja kerja di pojok atas membalik sisi kapan saja. Pengunjung tetap di bagian yang sama. Di sebelahnya ada pilihan bahasa EN / ID.
+6. Link langsung: `/?sisi=fun` untuk klien, `/?sisi=formal` untuk recruiter. Bahasa bisa ditambahkan: `/?sisi=fun&bahasa=id`.
 
 Yang berganti adalah **isi dan gaya**, bukan cuma warna.
 
@@ -47,14 +50,17 @@ Yang berganti adalah **isi dan gaya**, bukan cuma warna.
 | Fun untuk klien, formal untuk recruiter | Diputuskan Adriel |
 | Semua alat gratis | Diputuskan Adriel |
 | Isi tiap bagian mengikuti referensi | Diputuskan Adriel |
-| Satu halaman dua sisi, bukan dua alamat | Ide Adriel, detailnya usulan Claude |
-| Scroll tanpa memilih = masuk fun | Usulan |
-| Versi 2D dulu, Three.js menyusul khusus di hero | Usulan, belum dijawab |
-| Karakter ilustrasi garis hitam-putih | Usulan, belum dijawab (pilihan lain: kartun 3D, foto santai + stiker) |
-| Warna neon untuk sisi fun | Belum dipilih |
-| Tombol dark/light dihapus, diganti tombol sisi | Usulan, belum dibahas |
-
-Yang belum dijawab tidak menghalangi Tahap 1. Pakai usulannya, lalu minta Adriel menilai dari hasil yang terlihat.
+| Satu halaman dua sisi, bukan dua alamat | Diputuskan Adriel |
+| Hero: Developer berjas dulu, bentuk cair membuka Designer berjaket merah | Diputuskan Adriel |
+| "Work with me" jadi tombol utama | Diputuskan Adriel |
+| Scroll tanpa memilih = masuk formal | Usulan Claude, sudah disampaikan |
+| Warna: fun biru dan krem, formal abu, merah jaket di keduanya | Disetujui Adriel |
+| Huruf: Anybody untuk judul, Instrument Sans untuk teks | Disetujui untuk sekarang, boleh diganti kalau ada yang lebih cocok |
+| Tombol gelap/terang diganti tombol pindah sisi berupa meja kerja. Tidak ada mode gelap | Diputuskan Adriel |
+| Proyek: kartu besar di fun, baris ringkas di formal, seperti referensi | Disetujui Adriel |
+| Web dua bahasa, Inggris dan Indonesia | Diputuskan Adriel |
+| Tanpa Three.js. Hero memakai dua gambar 2D dan `clip-path` | Diputuskan |
+| Urutan: hero, lalu sisi fun. Sisi formal sementara memakai isi web sekarang | Usulan Claude, sudah disampaikan |
 
 ## 3. Referensi
 
@@ -79,7 +85,7 @@ Urutan bagian sama di kedua sisi supaya tombol balik berfungsi.
 
 | Bagian (`id`) | Sisi fun | Sisi formal |
 |---|---|---|
-| Hero (`top`) | Karakter di depan kata raksasa DEVELOPER → DESIGNER, lalu kolase foto kegiatan | Foto berjas, nama, grid blok tenang |
+| Hero (`top`) | Karakter jaket merah di depan kata "Designer", lalu kolase foto kegiatan | Foto berjas di depan kata "Developer", lalu grid blok tenang |
 | Tentang (`about`) | Zoom ke karakter, tiap stiker membuka satu bab | Kartu ID yang bisa diayun dan dibalik, profil, pendidikan |
 | Perjalanan (`journey`) | Galeri foto OSIS, FKO, dan event yang bergeser ke samping | Daftar pengalaman, kepemimpinan, dan prestasi |
 | Proyek (`work`) | Daftar isi per kategori, tiap proyek punya adegan kecil | Meja kerja yang bendanya bisa diklik + tombol "lihat semua" |
@@ -88,11 +94,11 @@ Urutan bagian sama di kedua sisi supaya tombol balik berfungsi.
 
 ### Sketsa
 
-Sketsa ini menunjukkan **susunan dan ide**, bukan desain akhir. Karakter, font, dan warna kuning masih sementara. Link di bawah tiap sketsa menunjukkan contoh aslinya.
+Sketsa ini menunjukkan **susunan dan ide**, bukan desain akhir. Orang di sketsa hanya penanda posisi, dan hurufnya bukan huruf asli. Tampilan yang benar ada di sistem desain. Link di bawah tiap sketsa menunjukkan contoh aslinya.
 
 **Hero**
 
-![Tiga adegan hero: terbelah dua, sisi yang ditunjuk melebar, lalu satu sisi memenuhi layar](../assets/dua-sisi/1-hero.svg)
+![Tiga adegan hero: Developer berjas tampil dulu, bentuk cair membuka Designer berjaket merah, lalu sisi yang dipilih menyapu layar](../assets/dua-sisi/1-hero.svg)
 
 Lihat aslinya: [landonorris.com](https://landonorris.com), gerakkan kursor di wajahnya. [Naufal](https://cv-monecruz.vercel.app), kata raksasa di belakang karakter dan kolase foto saat mulai scroll. [Reel ux_by_ayush](https://www.instagram.com/reel/DhcHaC1zo5-/), kata yang berganti.
 
@@ -148,7 +154,10 @@ Karya asli selalu di atas demo. Tiga demo tetap diberi label "Demo, fictional ..
 
 - Jangan mengarang testimoni, angka, atau klien. Bagian testimoni ditunda sampai ada ulasan asli. Klien Photobooth bisa dimintai lebih dulu.
 - Di sisi fun, tombol kontak selalu terlihat, supaya klien yang asyik bermain tetap tahu cara menghubungi.
-- Bahasa web tetap Inggris seperti sekarang, kecuali Adriel meminta lain.
+- Semua teks ada dalam bahasa Inggris dan Indonesia, ditulis ulang per bahasa, bukan diterjemahkan kata per kata. Teks Indonesia dikoreksi Adriel dulu.
+- Bahasa Inggris memakai "I". Bahasa Indonesia memakai "aku" di fun dan "saya" di formal.
+- Tidak diterjemahkan: Developer, Designer, Formal, Fun, dan nama proyek. "Work with me" jadi "Kerja bareng", "Hire me" jadi "Rekrut saya".
+- Tombol unduh CV mengikuti bahasa.
 - Kejutan kecil: Vektor si rubah dari Belajar Aljabar Linear mengintip kalau pengunjung diam agak lama.
 
 ## 5. Teknis
@@ -159,9 +168,10 @@ React 18, TypeScript, Vite, Tailwind 3, Framer Motion 11, Vitest. Di-host di Clo
 
 ### Alat
 
-- **Tambah:** GSAP + ScrollTrigger untuk adegan yang terikat scroll.
+- **Sudah dipasang:** GSAP (dengan ScrollTrigger) untuk adegan yang terikat scroll dan sapuan pindah sisi.
 - **Pertahankan:** Framer Motion selama komponen lama masih memakainya. Jangan sampai dua library menggerakkan elemen yang sama.
-- **Nanti, opsional:** Lenis untuk scroll halus, Three.js khusus di hero (Tahap 4).
+- **Nanti, opsional:** Lenis untuk scroll halus.
+- **Tidak dipakai:** Three.js. Hero cukup dengan gambar 2D, dan itu jauh lebih ringan di HP.
 
 ### Yang dipakai ulang
 
@@ -177,31 +187,49 @@ React 18, TypeScript, Vite, Tailwind 3, Framer Motion 11, Vitest. Di-host di Clo
 
 ```
 src/
-  hooks/useSide.ts            membaca dan menyimpan sisi: 'fun' | 'formal'
-  components/SplitHero.tsx    hero terbelah
-  components/SideToggle.tsx   tombol balik di pojok
-  sides/fun/                  AboutFun, JourneyFun, WorkFun, SkillsFun, ContactFun
-  sides/formal/               AboutFormal, JourneyFormal, WorkFormal, SkillsFormal, ContactFormal
-  data/journey.ts             pengalaman, kepemimpinan, prestasi
-  data/services.ts            layanan dan proses kerja
+  hooks/useSide.ts               sisi aktif: 'fun' | 'formal'
+  hooks/useLanguage.ts           bahasa aktif: 'en' | 'id'
+  components/LiquidHero.tsx      hero dengan bentuk cair
+  components/SideSwitch.tsx      tombol meja kerja
+  components/LanguageSwitch.tsx  pilihan EN / ID
+  sides/fun/                     AboutFun, JourneyFun, WorkFun, SkillsFun, ContactFun
+  sides/formal/                  AboutFormal, JourneyFormal, WorkFormal, SkillsFormal, ContactFormal
+  data/journey.ts                pengalaman, kepemimpinan, prestasi
+  data/services.ts               layanan dan proses kerja
 ```
 
-- `useSide`: nilai awal dari `?sisi=`. Kalau tidak ada atau nilainya salah, hero terbelah tampil dan isi di bawahnya fun. Saat sisi berganti, perbarui alamat dengan `history.replaceState`.
-- Kalau `?sisi=` ada, lewati hero terbelah dan langsung tampilkan hero sisi itu.
+- `useSide`: nilai awal dari `?sisi=`. Kalau tidak ada atau nilainya salah, hero tampil dengan formal di depan dan isi di bawahnya formal. Saat sisi berganti, perbarui alamat dengan `history.replaceState`.
+- Kalau `?sisi=` ada, langsung tampilkan hero sisi itu tanpa bentuk cair.
+- `useLanguage`: urutannya `?bahasa=`, lalu pilihan yang tersimpan, lalu bahasa perangkat (Indonesia kalau `id`, selain itu Inggris). Perbarui `<html lang>`. Ganti bahasa tidak mengubah sisi atau posisi scroll.
+- Teks di `src/data/*` disimpan berpasangan `{ en, id }`, dan TypeScript menolak kalau salah satunya kosong.
 - Tiap sisi dimuat dengan `React.lazy`, jadi pengunjung tidak mengunduh sisi yang tidak dilihat.
-- Warna per sisi memakai `data-side="fun|formal"` di `<html>`, dengan token di `tokens.css`. Awal: formal memakai krem `#f6f4ef`, tinta `#161616`, aksen terakota `#c2562b` yang sudah ada.
+- Warna per sisi memakai `data-side="fun|formal"` di `<html>`, dengan token di `tokens.css`:
+
+  | Token | Fun | Formal |
+  |---|---|---|
+  | `ground` (latar) | `#c3c9ec` | `#e4e3e8` |
+  | `surface` (kartu) | `#fbeadd` | `#fafafb` |
+  | `ink` (teks) | `#1d181c` | `#1d181c` |
+  | `muted` | `#4a4452` | `#5e5963` |
+  | `accent` (merah) | `#a81c2a` | `#a81c2a` |
+  | `accent-deep` | `#7e0f1c` | `#7e0f1c` |
+  | `support` | `#3f5580` | `#1d181c` |
+  | `line` | `#1d181c` | `#7a7581` |
+
+- Anybody: lebar 125% dan tebal 900 di fun, lebar 75% dan tebal 600 di formal. Ukuran, jarak, dan waktu gerak ada di `tokens.json` sistem desain.
 - Tambah kolom `category: 'business' | 'product' | 'mobile'` di `Project`.
 - Saat sisi dibalik: catat bagian yang sedang dilihat, ganti isi, lalu scroll ke `id` yang sama.
 
-### Hero terbelah
+### Hero cair
 
-- Dua lapisan dengan ukuran dan posisi yang persis sama. Lapisan atas dipotong dengan `clip-path` mengikuti posisi batas.
-- Foto: `public/images/hero-cutout.webp`, rasio 900 × 1137. **Karakter harus memakai kanvas yang sama**, dengan mata, dagu, dan bahu di posisi yang sama. Kalau meleset, ilusinya rusak.
-- Laptop: sisi yang ditunjuk kursor melebar, jadi batas bergerak **berlawanan** arah kursor. Kursor ke kanan, sisi fun membesar. Gerakannya halus dengan easing.
-- HP: batas mengikuti jari dan digeser dengan jari secara horizontal; scroll vertikal harus tetap jalan (`touch-action: pan-y`).
-- Keyboard: dua sisi berupa link atau tombol sungguhan dengan label jelas.
-- Reduced motion: batas diam di tengah, pergantian sisi tanpa sapuan.
-- Efek geser hanya di hero. Bagian lain cukup berganti dengan sapuan singkat.
+- Dua lapisan dengan kanvas yang sama, 768 × 972: `formal.png` di bawah, `fun.png` di atas. Mata, dagu, dan bahu sudah sejajar. Keduanya ada di sistem desain, grup Potret. Ubah ke WebP saat masuk ke `public/images/`.
+- Lapisan fun dipotong dengan `clip-path: path(...)`. Bentuknya memakai `blobD` dari `useSmoothMouse.ts`. Contoh yang sudah jalan ada di komponen LiquidReveal.
+- Posisi awal bentuk cair ada di dada, supaya kata "Developer" tetap terbaca.
+- HP: bentuknya bergerak sendiri dan mengikuti sentuhan. Scroll vertikal harus tetap jalan (`touch-action: pan-y`).
+- Klik tombol: bentuk cair membesar sampai menutup layar selama 900ms, lalu sisi berganti.
+- Ilustrasi di "Work with me" (pensil) dan "Hire me" (kertas) bergerak saat disentuh kursor atau fokus keyboard. Di HP main sekali saat tombol muncul dan sekali saat ditekan.
+- Reduced motion: bentuk cair diam, pergantian sisi tanpa sapuan, meja kerja langsung berganti.
+- Bentuk cair hanya dipakai di hero dan saat pindah sisi.
 
 ### Performa
 
@@ -212,41 +240,44 @@ src/
 ### Tes yang akan ikut berubah
 
 - `src/data/data.test.ts`: mengunci urutan proyek; ubah ke urutan baru.
-- `src/seo.test.ts`: mengharuskan gambar preload dipakai di `Hero.tsx`; arahkan ke `SplitHero.tsx`.
+- `src/seo.test.ts`: mengharuskan gambar preload dipakai di `Hero.tsx`; arahkan ke `LiquidHero.tsx`.
 - `Hero*.test.tsx`, `Nav.test.tsx`, `ThemeToggle.test.tsx`, `App.test.tsx`: sesuaikan dengan komponen yang diganti.
-- Tes baru: `useSide` (dari URL, nilai salah, saat dibalik), dan semua proyek muncul tepat satu kali di tiap sisi.
+- Tes baru: `useSide` dan `useLanguage` (dari URL, nilai salah, saat diganti), dan semua proyek muncul tepat satu kali di tiap sisi.
 
 ## 6. Tahapan
 
 ### Tahap 0: perbaikan kecil
-- [ ] Ganti link Photobooth yang mati (404) dari `photobooth-webapp.netlify.app` ke `photobooth-webapp.pages.dev` di `src/data/projects.ts`.
-- [ ] Ganti link yang sama di README profil GitHub (`djvahd/djvahd`) dan di kedua CV (`public/cv/`, versi Inggris dan Indonesia).
+- [x] Ganti link Photobooth yang mati (404) dari `photobooth-webapp.netlify.app` ke `photobooth-webapp.pages.dev` di `src/data/projects.ts`.
+- [x] Ganti link yang sama di README profil GitHub (`djvahd/djvahd`) dan di kedua CV (`public/cv/`, versi Inggris dan Indonesia).
 
-### Tahap 1: prototipe hero (mulai dari sini)
-- [ ] `SplitHero` dengan foto asli dan **karakter sementara** di kanvas yang sama.
-- [ ] Sisi yang ditunjuk kursor melebar; di HP batas digeser dengan jari.
-- [ ] Klik sisi → sapuan → `useSide` dan alamat berubah.
-- [ ] Kata raksasa DEVELOPER → DESIGNER di belakang karakter.
-- [ ] Di bawahnya, tiap sisi cukup berisi satu bagian contoh dengan warnanya.
+### Tahap 0,5: sistem desain dan alat
+- [x] Sistem desain dibuat dan disetujui.
+- [x] GSAP dipasang. Sebelum perubahan apa pun, 73 tes dan build lolos.
 
-**Selesai jika:** jalan di laptop dan HP asli, `npm test` dan `npm run build` lolos, dan Adriel sudah melihatnya serta memutuskan gaya karakter dan warna neon.
+### Tahap 1: hero (mulai dari sini)
+- [ ] Token warna dan huruf kedua sisi di `tokens.css`, dan font baru di `index.html`.
+- [ ] `useSide` dan `useLanguage` beserta tesnya.
+- [ ] `LiquidHero` dengan `formal` dan `fun` di kanvas yang sama, termasuk gerak otomatis di HP.
+- [ ] Klik tombol → sapuan → sisi dan alamat berubah.
+- [ ] `SideSwitch` (meja kerja) dan `LanguageSwitch`, menggantikan `ThemeToggle`.
+- [ ] Di bawah hero, kedua sisi sementara memakai isi web sekarang dengan warna masing-masing.
+
+**Selesai jika:** jalan di laptop dan HP asli, `npm test` dan `npm run build` lolos, dan Adriel sudah melihat serta menyetujuinya.
 
 ### Tahap 2: sisi fun
-- [ ] Karakter final menggantikan yang sementara.
-- [ ] Tentang, Perjalanan, Proyek, Keahlian, Kontak sesuai tabel di bagian 4.
+- [ ] Tentang, Perjalanan, Proyek, Keahlian, Kontak sesuai tabel di bagian 4, dalam dua bahasa.
 - [ ] Zoom stiker memakai gambar 2D besar.
 
 **Selesai jika:** klien bisa sampai ke form dari bagian mana pun dengan satu klik, dan form terkirim.
 
 ### Tahap 3: sisi formal
 - [ ] Bagian yang sama versi formal, meja kerja sebagai ilustrasi 2D SVG.
-- [ ] `SideToggle` membalik sisi tanpa kehilangan posisi.
+- [ ] `SideSwitch` membalik sisi tanpa kehilangan posisi.
 
 **Selesai jika:** `/?sisi=formal` langsung terbuka di sisi formal dan CV bisa diunduh dalam satu klik.
 
 ### Tahap 4: poles
 - [ ] Tanda tangan asli menggantikan `SIGNATURE_PATH`.
-- [ ] Putuskan apakah hero dinaikkan ke Three.js (depth map dan mask cair). HP lemah tetap mendapat versi 2D.
 - [ ] Perbarui judul, deskripsi, gambar Open Graph, dan alamat canonical. Canonical sekarang masih `adriel-portofolio.pages.dev`.
 - [ ] Cek Lighthouse, keyboard, dan reduced motion.
 
@@ -257,15 +288,15 @@ src/
 
 | Bahan | Dibutuhkan di |
 |---|---|
-| Pilihan gaya karakter dan warna neon | Akhir Tahap 1 |
-| Foto santai menghadap depan, sudut dan jarak sama seperti foto berjas | Tahap 2, acuan karakter |
+| Koreksi teks bahasa Indonesia | Tahap 1 dan 2 |
 | Foto kegiatan: OSIS, FKO, IFEST, event Photobooth. Minta izin orang yang terlihat jelas | Tahap 2 |
 | Tanda tangan di kertas putih | Tahap 4 |
 | Ulasan asli dari klien, kalau ada | Kapan saja |
 
 ## 8. Risiko
 
-- **Karakter tidak pas dengan foto.** Karena itu hero diuji lebih dulu, sebelum bagian lain dibuat.
+- **Klien mendarat di formal** kalau membuka alamat biasa lalu scroll. Karena itu "Work with me" paling mencolok, dan klien dikirimi link `/?sisi=fun`.
+- **Teks jadi empat versi** (dua sisi, dua bahasa). Data berpasangan mencegah terjemahan yang tertinggal.
 - **Pekerjaan jadi dua kali lipat.** Tiap bagian punya dua versi. Selesaikan fun dulu, baru formal.
 - **Berat di HP.** Muat per sisi, dan tes di HP asli pada setiap tahap.
 - **Google hanya melihat satu judul** untuk dua audiens. Recruiter diarahkan lewat link `/?sisi=formal` di CV dan LinkedIn.
