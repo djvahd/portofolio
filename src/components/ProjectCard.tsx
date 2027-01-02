@@ -71,7 +71,7 @@ export function ProjectCard({ project }: { project: Project }) {
         <a
           href={project.download.href}
           download
-          className="mt-5 inline-block rounded-full bg-fg px-6 py-3 font-medium text-bg transition-opacity hover:opacity-80"
+          className="btn mt-5"
         >
           {project.download.label}
         </a>

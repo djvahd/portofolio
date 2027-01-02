@@ -59,7 +59,8 @@ Yang berganti adalah **isi dan gaya**, bukan cuma warna.
 | Tombol gelap/terang diganti tombol pindah sisi berupa meja kerja. Tidak ada mode gelap | Diputuskan Adriel |
 | Proyek: kartu besar di fun, baris ringkas di formal, seperti referensi | Disetujui Adriel |
 | Web dua bahasa, Inggris dan Indonesia | Diputuskan Adriel |
-| Tanpa Three.js. Hero memakai dua gambar 2D dan `clip-path` | Diputuskan |
+| Efek hero semirip mungkin dengan landonorris.com | Diputuskan Adriel |
+| Caranya: WebGL dengan shader buatan sendiri, hanya di hero. Library Three.js tidak perlu karena tidak ada model 3D | Usulan Claude, sudah disampaikan |
 | Urutan: hero, lalu sisi fun. Sisi formal sementara memakai isi web sekarang | Usulan Claude, sudah disampaikan |
 
 ## 3. Referensi
@@ -68,12 +69,15 @@ Yang berganti adalah **isi dan gaya**, bukan cuma warna.
 |---|---|
 | https://landonorris.com | Efek mask di hero, transisi halaman, tanda tangan yang tergambar saat scroll |
 | https://youtu.be/HzL65tTeANs (Syntax) | Penjelasan teknik Lando: depth map, mask, Lenis, animasi hanya lewat `transform` |
+| https://youtu.be/3QQPXgkLV40 (Codegrid) | Cara kerja jejak cair: gambar jejak disimpan, dipudarkan tiap frame, lalu dipakai sebagai mask antara dua gambar. Shader-nya kita tulis sendiri |
+| https://youtu.be/Jdc4AKQhP80 (Life of Gaurz) | Gambar kedalaman membuat wajah terasa 3D. Caranya tidak ditiru: file web Lando disalin, dan bekas bayangan wajahnya ikut terbawa |
 | https://cv-monecruz.vercel.app (Naufal, dari reel DhUZBe8BoKv) | Karakter ilustrasi, kata raksasa di belakangnya, kolase foto, galeri geser, daftar isi proyek, satu warna neon |
 | https://kenzakarly.com (dari reel Dgeh96SvxqI) | Seluruh rasa sisi formal: grid blok, kartu ID, CV rapi, meja kerja yang bisa diklik, "let's talk" |
 | Reel DhcHaC1zo5- (ux_by_ayush) | Kata raksasa di belakang foto yang berganti huruf demi huruf. **Harus ada.** Videonya rusak saat dibuka, jadi baru terlihat cover dan caption |
 | https://about.senbuzy.com | Kamera zoom ke karakter, tiap stiker adalah satu bab |
 | https://codeofsagar.in | Satu karakter menyambungkan semua adegan, layanan dan proses kerja |
 | Reel DVd4x-XDW15 | Membuat mask Lando di Framer. Idenya dipakai, Framer-nya tidak |
+| Reel DexTHhNTeh0 (echo__builds) | Deretan gambar yang melengkung seperti pita saat digeser. Disetujui Adriel: dipakai di galeri foto Perjalanan sisi fun (Tahap 2). Opsional: kata besar yang samar di belakang daftar pengalaman |
 | https://www.avivashishta.com/blog/github-profile-readme-animated-svg-cards | Kartu SVG animasi untuk README GitHub (Tahap 5) |
 | Reel Dhemq3aP_N3 | Promosi skill LinkedIn, tidak dipakai di web |
 
@@ -87,7 +91,7 @@ Urutan bagian sama di kedua sisi supaya tombol balik berfungsi.
 |---|---|---|
 | Hero (`top`) | Karakter jaket merah di depan kata "Designer", lalu kolase foto kegiatan | Foto berjas di depan kata "Developer", lalu grid blok tenang |
 | Tentang (`about`) | Zoom ke karakter, tiap stiker membuka satu bab | Kartu ID yang bisa diayun dan dibalik, profil, pendidikan |
-| Perjalanan (`journey`) | Galeri foto OSIS, FKO, dan event yang bergeser ke samping | Daftar pengalaman, kepemimpinan, dan prestasi |
+| Perjalanan (`journey`) | Galeri foto OSIS, FKO, dan event yang bergeser ke samping dan melengkung seperti pita | Daftar pengalaman, kepemimpinan, dan prestasi |
 | Proyek (`work`) | Daftar isi per kategori, tiap proyek punya adegan kecil | Meja kerja yang bendanya bisa diklik + tombol "lihat semua" |
 | Keahlian (`skills`) | Layanan dan proses: dengar, rancang, bangun, rilis | Ikon keahlian per kelompok: web, pemrograman & data, desain, multimedia |
 | Kontak (`contact`) | Kalimat santai buatan sendiri + form, karakter melambai | "Let's talk", Download CV, email, LinkedIn |
@@ -171,7 +175,32 @@ React 18, TypeScript, Vite, Tailwind 3, Framer Motion 11, Vitest. Di-host di Clo
 - **Sudah dipasang:** GSAP (dengan ScrollTrigger) untuk adegan yang terikat scroll dan sapuan pindah sisi.
 - **Pertahankan:** Framer Motion selama komponen lama masih memakainya. Jangan sampai dua library menggerakkan elemen yang sama.
 - **Nanti, opsional:** Lenis untuk scroll halus.
-- **Tidak dipakai:** Three.js. Hero cukup dengan gambar 2D, dan itu jauh lebih ringan di HP.
+- **Hero:** WebGL langsung, dengan shader buatan sendiri. Three.js baru dipasang kalau nanti ada model 3D asli.
+
+### Catatan skill dan alat
+
+Dicek 1 Januari 2027. **Belum ada yang dipasang dari daftar ini.** Baca isi skill dulu sebelum memasang, karena skill adalah instruksi yang akan diikuti Claude.
+
+**Sudah ada di Claude Code Adriel:** `gsap-skills` (resmi dari GSAP), `frontend-design`, `superpowers`, dan skill `design` untuk aksesibilitas dan teks.
+
+| Kapan | Alat | Untuk apa | Catatan |
+|---|---|---|---|
+| Tahap 1 | [iart-ai/webgl-animation-skills](https://github.com/iart-ai/webgl-animation-skills), skill `shader-glsl` saja | Shader jejak cair dan transisi dua gambar | MIT |
+| Tahap 1 | [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2), model **Small** | Gambar kedalaman dari kedua potret | Small berlisensi Apache-2.0. Base, Large, dan Giant hanya untuk nonkomersial, jadi jangan dipakai |
+| Tahap 1 sampai 4 | [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Mengukur kelancaran animasi dan simulasi HP lambat | Dari tim Chrome DevTools. Tetap perlu tes di HP asli |
+| Tahap 4 | [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quality-skills) | Lighthouse, aksesibilitas, SEO | MIT |
+| Kalau butuh ide gerak | [tsogjavklann/awwwards-3d](https://github.com/tsogjavklann/awwwards-3d) | Bagian shader, transisi, dan kesalahan umum | MIT. Template-nya berisi benda 3D, jangan dipakai mentah |
+
+**Hanya kalau nanti ada model 3D asli** (misalnya karakter jaket merah yang bisa berputar):
+
+| Alat | Untuk apa | Catatan |
+|---|---|---|
+| [three.js](https://github.com/mrdoob/three.js), [react-three-fiber](https://github.com/pmndrs/react-three-fiber), [drei](https://github.com/pmndrs/drei) | Menampilkan model di web | MIT. Cek versi yang cocok dengan React 18 |
+| [CloudAI-X/threejs-skills](https://github.com/CloudAI-X/threejs-skills) | Panduan Three.js untuk Claude | MIT |
+| [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) | Satu gambar jadi model 3D | MIT. Butuh VRAM 24 GB, laptop ini punya 4 GB. Harus lewat layanan online, jadi gambar diunggah |
+| [mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) (dulu `blender-mcp`) | Merapikan model di Blender | GPL-3.0. Blender belum terpasang |
+
+**Tidak dipakai:** unity-mcp, godot-mcp, build123d (keduanya), claude-skills (game), threejs-architecture-effects, spark, claude-image-generation, blender-skills, clay, image-to-3d-pipeline, dan Three.js-Claude-Skill-Package: untuk game, CAD, bangunan, atau kebutuhan yang sudah tertutup alat di atas. Hunyuan3D-2.1: lisensinya tidak berlaku di Uni Eropa, Inggris, dan Korea Selatan, dan butuh VRAM 10 sampai 29 GB.
 
 ### Yang dipakai ulang
 
@@ -223,17 +252,27 @@ src/
 ### Hero cair
 
 - Dua lapisan dengan kanvas yang sama, 768 × 972: `formal.png` di bawah, `fun.png` di atas. Mata, dagu, dan bahu sudah sejajar. Keduanya ada di sistem desain, grup Potret. Ubah ke WebP saat masuk ke `public/images/`.
-- Lapisan fun dipotong dengan `clip-path: path(...)`. Bentuknya memakai `blobD` dari `useSmoothMouse.ts`. Contoh yang sudah jalan ada di komponen LiquidReveal.
+- Gambar utama memakai WebGL: satu bidang penuh, dua potret, dua gambar kedalaman, dan satu gambar jejak. Kode dan aset Lando tidak disalin.
+- **Gambar kedalaman** dibuat sekali dari tiap potret dengan model gratis yang dijalankan di laptop (misalnya Depth Anything), jadi foto tidak diunggah. Simpan sebagai WebP kecil.
+- Kata raksasa digambar di kanvas yang sama supaya ikut terbuka oleh jejak. Teks asli tetap ada di HTML untuk pembaca layar dan Google.
+- **Cadangan:** kalau WebGL tidak ada atau gagal, pakai versi `clip-path: path(...)` dengan `blobD` dari `useSmoothMouse.ts`, seperti contoh di komponen LiquidReveal. Gambar Developer harus tampil lebih dulu sebelum WebGL siap.
 - Posisi awal bentuk cair ada di dada, supaya kata "Developer" tetap terbaca.
 - HP: bentuknya bergerak sendiri dan mengikuti sentuhan. Scroll vertikal harus tetap jalan (`touch-action: pan-y`).
 - Klik tombol: bentuk cair membesar sampai menutup layar selama 900ms, lalu sisi berganti.
 - Ilustrasi di "Work with me" (pensil) dan "Hire me" (kertas) bergerak saat disentuh kursor atau fokus keyboard. Di HP main sekali saat tombol muncul dan sekali saat ditekan.
-- Reduced motion: bentuk cair diam, pergantian sisi tanpa sapuan, meja kerja langsung berganti.
+- Reduced motion: tanpa cairan, pergantian sisi tanpa sapuan, meja kerja langsung berganti.
 - Bentuk cair hanya dipakai di hero dan saat pindah sisi.
+- **Jejak kursor (revisi Adriel, 2 Januari):** simulasi cairan sungguhan, kuasnya kecil (55-75px di laptop, 45-55px di HP). Tidak ada bentuk yang menetap dan tidak kembali ke tengah: cairan menghilang saat kursor berhenti atau masuk ke tombol. Kalau pengunjung diam, tiap 4-6,5 detik cairan muncul di tempat acak lalu menyebar ke beberapa arah.
+- **Header (revisi Adriel, 2 Januari):** nama di ujung kiri, bahasa dan tombol meja di ujung kanan. Tombol meja 110×40 tanpa tulisan Formal/Fun.
+- **Kedalaman (revisi kedua 2 Januari, hasil riset web Lando):** kedua potret jadi satu permukaan timbul yang kaku (`hero-depth.webp`), miring tipis dan pelan ke arah kursor. Cahaya diam: terang gelapnya sudah ada di foto. Bayangan di dinding tipis (`hero-shadow.webp`). Latar di dalam cairan 65% mengikuti warna sisi yang sedang dibuka. Mati di reduced motion.
+- **Wajah (keputusan Adriel, 2 Januari):** satu wajah foto untuk kedua sisi. Foto jaket merah final dari Adriel sudah dipasang; kepalanya memakai piksel yang sama dengan foto jas, merah jaketnya didekatkan ke merah desain.
+- **Kedua potret sejajar:** kepala di kedua gambar harus tepat bertumpuk. Kalau salah satu foto diganti, cek dan sejajarkan lagi.
+- **Cairan di kedua sisi (2 Januari):** di `?sisi=fun` cairan memperlihatkan formal, dan sebaliknya.
 
 ### Performa
 
-- Animasikan `transform`, `opacity`, dan `clip-path` saja. Hindari blur dan bayangan besar yang bergerak.
+- Animasikan `transform`, `opacity`, dan `clip-path` saja, di luar kanvas WebGL hero. Hindari blur dan bayangan besar yang bergerak.
+- Kanvas hero: resolusi maksimal 2x, gambar jejak kecil (sekitar 256 px di HP), dan berhenti menggambar saat hero tidak terlihat atau tab disembunyikan.
 - Gambar berupa WebP. Foto galeri dimuat saat mendekati layar.
 - Target Lighthouse di HP: Performance minimal 85, Accessibility minimal 95.
 
@@ -254,19 +293,22 @@ src/
 - [x] Sistem desain dibuat dan disetujui.
 - [x] GSAP dipasang. Sebelum perubahan apa pun, 73 tes dan build lolos.
 
-### Tahap 1: hero (mulai dari sini)
-- [ ] Token warna dan huruf kedua sisi di `tokens.css`, dan font baru di `index.html`.
-- [ ] `useSide` dan `useLanguage` beserta tesnya.
-- [ ] `LiquidHero` dengan `formal` dan `fun` di kanvas yang sama, termasuk gerak otomatis di HP.
-- [ ] Klik tombol → sapuan → sisi dan alamat berubah.
-- [ ] `SideSwitch` (meja kerja) dan `LanguageSwitch`, menggantikan `ThemeToggle`.
-- [ ] Di bawah hero, kedua sisi sementara memakai isi web sekarang dengan warna masing-masing.
+### Tahap 1: hero
+- [x] Token warna dan huruf kedua sisi di `tokens.css`, dan font baru di `index.html`.
+- [x] `useSide` dan `useLanguage` beserta tesnya.
+- [x] Gambar kedalaman untuk kedua potret.
+- [x] `LiquidHero` versi WebGL: jejak cair, kedalaman, dan gerak otomatis di HP, lengkap dengan cadangan `clip-path`.
+- [x] Klik tombol → sapuan → sisi dan alamat berubah.
+- [x] `SideSwitch` (meja kerja) dan `LanguageSwitch`, menggantikan `ThemeToggle`.
+- [x] Di bawah hero, kedua sisi sementara memakai isi web sekarang dengan warna masing-masing.
+- [x] Hero disetujui Adriel (2 Januari 2027). Belum dicoba di HP asli.
 
 **Selesai jika:** jalan di laptop dan HP asli, `npm test` dan `npm run build` lolos, dan Adriel sudah melihat serta menyetujuinya.
 
-### Tahap 2: sisi fun
+### Tahap 2: sisi fun (sedang dikerjakan)
 - [ ] Tentang, Perjalanan, Proyek, Keahlian, Kontak sesuai tabel di bagian 4, dalam dua bahasa.
 - [ ] Zoom stiker memakai gambar 2D besar.
+- [ ] Galeri melengkung di Perjalanan. Di HP tetap bisa digeser dengan jari, dan saat reduced motion jadi galeri datar.
 
 **Selesai jika:** klien bisa sampai ke form dari bagian mana pun dengan satu klik, dan form terkirim.
 
@@ -289,7 +331,7 @@ src/
 | Bahan | Dibutuhkan di |
 |---|---|
 | Koreksi teks bahasa Indonesia | Tahap 1 dan 2 |
-| Foto kegiatan: OSIS, FKO, IFEST, event Photobooth. Minta izin orang yang terlihat jelas | Tahap 2 |
+| Foto kegiatan, 6 sampai 10 foto: OSIS, FKO, IFEST, event Photobooth. Minta izin orang yang terlihat jelas | Tahap 2 |
 | Tanda tangan di kertas putih | Tahap 4 |
 | Ulasan asli dari klien, kalau ada | Kapan saja |
 

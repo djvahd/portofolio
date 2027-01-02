@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 
 const html = readFileSync('index.html', 'utf-8')
 const meta = (attr: string) => html.match(new RegExp(String.raw`${attr}"\s+content="([^"]+)"`))?.[1]
@@ -16,10 +16,15 @@ it('has Open Graph tags with an image that exists', () => {
   expect(existsSync(`public${image}`)).toBe(true)
 })
 
-it('preloads the hero portrait the Hero component shows', () => {
+it('preloads the hero picture the hero shows', () => {
   const href = html.match(/rel="preload" as="image" href="([^"]+)"/)?.[1]
-  expect(href).toBeTruthy()
-  expect(readFileSync('src/components/Hero.tsx', 'utf-8')).toContain(`src="${href}"`)
+  expect(href).toBe('/images/hero-formal.webp')
+  const dir = 'src/components/liquid'
+  const hero = [
+    'src/components/LiquidHero.tsx',
+    ...(existsSync(dir) ? readdirSync(dir, { recursive: true }).map((f) => `${dir}/${f}`) : []),
+  ].filter((f) => /\.tsx?$/.test(f))
+  expect(hero.map((f) => readFileSync(f, 'utf-8')).join('\n')).toContain(href)
   expect(existsSync(`public${href}`)).toBe(true)
 })
 

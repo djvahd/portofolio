@@ -1,0 +1,319 @@
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { profile } from '../data/profile'
+import { ui } from '../data/ui'
+import { blobPath } from '../hooks/useSmoothMouse'
+import type { Lang, Side } from '../types'
+import { HeroButtons } from './liquid/HeroButtons'
+import { LiquidGL, type Assets } from './liquid/LiquidGL'
+import { layoutHero, type Layout } from './liquid/math'
+import { HeroMotion, type Frame } from './liquid/motion'
+import { FONT, LINE, LOOKS, fitWords, fontOf } from './liquid/word'
+
+const WORDS: Record<Side, string> = { formal: profile.roles.base, fun: profile.roles.reveal }
+const SIDES: Side[] = ['formal', 'fun']
+const FONT_WAIT = 1500 // ms; after this the canvas starts with whatever font there is
+
+const MAX_PIXELS = 2.5e6 // on the hero canvas
+
+const prefers = (query: string) => window.matchMedia?.(query).matches ?? false
+
+function loadImage(src: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => resolve(img)
+    img.onerror = reject
+    img.src = src
+  })
+}
+
+async function loadAssets(): Promise<Assets> {
+  const map = (name: string) => loadImage(`/images/hero-${name}.webp`).catch(() => null)
+  const [formal, fun, relief, shadow] = await Promise.all([
+    loadImage('/images/hero-formal.webp'),
+    loadImage('/images/hero-fun.webp'),
+    map('depth'),
+    map('shadow'),
+  ])
+  return { portrait: { formal, fun }, relief, shadow }
+}
+
+const other = (side: Side): Side => (side === 'fun' ? 'formal' : 'fun')
+
+/** The layer on top in the fallback: the side sweeping in, or the one the liquid reveals. */
+const topLayer = (frame: Frame): Side =>
+  frame.sweeps[frame.sweeps.length - 1]?.to ?? other(frame.base)
+
+/** Clip for the fallback: the circle of a sweep, or the drop. */
+function fallbackClip(frame: Frame, side: Side): string {
+  if (side !== topLayer(frame)) return 'none'
+  const sweep = frame.sweeps[frame.sweeps.length - 1]
+  if (sweep) return `circle(${Math.max(0, sweep.radius)}px at ${sweep.x}px ${sweep.y}px)`
+  const { x, y, r, vx, vy } = frame.blob
+  return r ? blobPath(x, y, r, frame.now, vx * 16, vy * 16) : 'circle(0px)'
+}
+
+interface Props {
+  side: Side
+  chosen: boolean
+  lang: Lang
+  origin: { x: number; y: number } | null
+  onChoose: (side: Side, origin: { x: number; y: number }) => void
+}
+
+export function LiquidHero({ side, chosen, lang, origin, onChoose }: Props) {
+  const section = useRef<HTMLElement>(null)
+  const host = useRef<HTMLDivElement>(null)
+  const layers = useRef<Record<Side, HTMLDivElement | null>>({ formal: null, fun: null })
+  const motionRef = useRef<HeroMotion | null>(null)
+  const wakeRef = useRef(() => {})
+  const [layout, setLayout] = useState<Layout | null>(null)
+  const [glReady, setGlReady] = useState(false)
+  const reduced = prefers('(prefers-reduced-motion: reduce)')
+
+  // Layout effect: the first paint already has the right side in the right place
+  useLayoutEffect(() => {
+    const el = section.current!
+    const holder = host.current!
+    const motion = new HeroMotion(side, chosen, reduced)
+    motionRef.current = motion
+
+    let current: Layout
+    let gl: LiquidGL | null = null
+    let canvas: HTMLCanvasElement | null = null
+    let raf = 0
+    let last = 0
+    let visible = true
+    let alive = true
+    let still = '' // the last frame drawn, to skip identical ones
+
+    const draw = (now: number) => {
+      raf = 0
+      const dt = Math.min(now - (last || now), 64)
+      if (gl && last && now - last > 500) gl.clear() // no stale trail after a pause
+      last = now
+      const frame = motion.step(now)
+      // With no liquid and a pointer at rest nothing moves: skip the drawing
+      const key = JSON.stringify([frame.base, frame.blob.r, frame.look, frame.sweeps], (_, v) =>
+        typeof v === 'number' ? Math.round(v * 1000) : v,
+      )
+      const drop = !gl && !reduced && frame.blob.r > 0
+      const moving = frame.stroke.length > 0 || gl?.alive || drop || key !== still
+      still = key
+      if (moving) {
+        if (gl) gl.render(frame, dt, current)
+        else {
+          SIDES.forEach((s) => {
+            const node = layers.current[s]
+            if (!node) return
+            node.style.clipPath = fallbackClip(frame, s)
+            node.style.zIndex = s === topLayer(frame) ? '1' : '0'
+          })
+        }
+      }
+      schedule()
+    }
+    const schedule = () => {
+      if (!raf && alive && visible && !document.hidden) raf = requestAnimationFrame(draw)
+    }
+    wakeRef.current = () => {
+      still = ''
+      schedule()
+    }
+
+    const resize = () => {
+      const w = el.clientWidth || window.innerWidth
+      const h = el.clientHeight || window.innerHeight
+      current = fitWords(layoutHero(w, h), WORDS)
+      motion.resize(current)
+      setLayout(current)
+      gl?.resize(current, dpr(w, h), WORDS)
+      still = ''
+      // Draw at once: a resized canvas is blank until the next frame
+      if (gl) gl.render(motion.step(performance.now()), 0, current)
+      schedule()
+    }
+    // Capped in total pixels too: a large sharp screen would outrun a built-in graphics chip
+    const dpr = (w: number, h: number) =>
+      Math.min(window.devicePixelRatio || 1, w < 640 ? 1.5 : 2, Math.sqrt(MAX_PIXELS / (w * h)))
+
+    const toFallback = () => {
+      gl = null
+      canvas?.remove()
+      setGlReady(false)
+      wakeRef.current()
+    }
+
+    const startGL = async () => {
+      if (typeof WebGLRenderingContext === 'undefined') return
+      const timeout = new Promise((done) => setTimeout(done, FONT_WAIT))
+      const [assets] = await Promise.all([loadAssets(), Promise.race([fonts, timeout])])
+      if (!alive) return
+      canvas = document.createElement('canvas')
+      canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
+      canvas.addEventListener('webglcontextlost', toFallback)
+      gl = new LiquidGL(canvas, assets)
+      holder.appendChild(canvas)
+      resize()
+      setGlReady(true)
+    }
+
+    const point = (clientX: number, clientY: number, target: EventTarget | null) => {
+      const rect = el.getBoundingClientRect()
+      const x = clientX - rect.left
+      const y = clientY - rect.top
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return motion.leave()
+      // No liquid over the buttons, nor over the switches of the header
+      const soft = !!(target as Element | null)?.closest?.('[data-lens-ignore], a, button')
+      motion.move(x, y, performance.now(), soft)
+    }
+    // Touch has its own events: pointer events are cancelled as soon as the page scrolls
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') point(e.clientX, e.clientY, e.target)
+    }
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0]
+      if (t) point(t.clientX, t.clientY, e.target)
+    }
+    const onLeave = () => motion.leave()
+    const onInput = () => motion.poke(performance.now())
+    const onVisibility = () => schedule()
+
+    resize()
+    // Measure and draw again when the font arrives, however late
+    const fonts = Promise.all(
+      SIDES.map((s) => document.fonts?.load(fontOf(s, 100), WORDS[s])),
+    ).catch(() => {})
+    fonts.then(() => alive && resize())
+    // Listen on the window: a fixed header overlaps the hero
+    window.addEventListener('pointermove', onPointer, { passive: true })
+    el.addEventListener('touchstart', onTouch, { passive: true })
+    el.addEventListener('touchmove', onTouch, { passive: true })
+    window.addEventListener('keydown', onInput)
+    window.addEventListener('wheel', onInput, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onLeave)
+    document.addEventListener('visibilitychange', onVisibility)
+    const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize)
+    sizes?.observe(el)
+    const seen = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting
+      schedule()
+    })
+    seen.observe(el)
+    startGL().catch(toFallback)
+
+    return () => {
+      alive = false
+      cancelAnimationFrame(raf)
+      window.removeEventListener('pointermove', onPointer)
+      el.removeEventListener('touchstart', onTouch)
+      el.removeEventListener('touchmove', onTouch)
+      window.removeEventListener('keydown', onInput)
+      window.removeEventListener('wheel', onInput)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+      document.removeEventListener('visibilitychange', onVisibility)
+      sizes?.disconnect()
+      seen.disconnect()
+      canvas?.removeEventListener('webglcontextlost', toFallback)
+      gl?.dispose()
+      canvas?.remove()
+      setGlReady(false)
+    }
+    // side and chosen are only the starting state here; changes go through the effect below
+  }, [reduced])
+
+  useEffect(() => {
+    const rect = section.current!.getBoundingClientRect()
+    const from = origin && { x: origin.x - rect.left, y: origin.y - rect.top }
+    motionRef.current?.setSide(side, chosen, from, performance.now())
+    wakeRef.current()
+    // origin only matters at the moment the side changes
+  }, [side, chosen])
+
+  // Redo the fallback's clip after it comes back from the canvas
+  useEffect(() => wakeRef.current(), [glReady, layout])
+
+  const shown: Side = chosen ? side : 'formal'
+
+  // Fixed at mount: after that the animation loop owns the clip, so a commit never flashes
+  const initial = useRef(shown).current
+
+  const layerStyle = (s: Side): CSSProperties => ({
+    position: 'absolute',
+    inset: 0,
+    overflow: 'hidden',
+    background: LOOKS[s].ground,
+    clipPath: s === initial ? 'none' : 'circle(0px)',
+    zIndex: s === initial ? 0 : 1,
+  })
+
+  return (
+    <section
+      id="top"
+      ref={section}
+      aria-label={ui.heroLabel[lang]}
+      className="relative h-screen min-h-[560px] overflow-hidden supports-[height:100svh]:h-[100svh]"
+      style={{ background: LOOKS[shown].ground, touchAction: 'pan-y' }}
+    >
+      <h1 className="sr-only">
+        {profile.name}, {profile.roles.base} &amp; {profile.roles.reveal}
+      </h1>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div
+          data-fallback
+          className="absolute inset-0 isolate"
+          style={{ visibility: glReady ? 'hidden' : 'visible' }}
+        >
+          {layout &&
+            SIDES.map((s) => {
+              const word = layout.words[s]
+              const p = layout.portrait
+              return (
+                <div
+                  key={s}
+                  data-layer={s}
+                  ref={(node) => {
+                    layers.current[s] = node
+                  }}
+                  style={layerStyle(s)}
+                >
+                  <p
+                    style={{
+                      position: 'absolute',
+                      left: word.cx,
+                      top: word.top,
+                      margin: 0,
+                      transform: 'translateX(-50%)',
+                      whiteSpace: 'nowrap',
+                      fontFamily: FONT,
+                      fontSize: word.size,
+                      fontWeight: LOOKS[s].weight,
+                      fontStretch: LOOKS[s].stretch,
+                      lineHeight: LINE,
+                      color: LOOKS[s].ink,
+                    }}
+                  >
+                    {WORDS[s]}
+                  </p>
+                  <img
+                    src={`/images/hero-${s}.webp`}
+                    alt=""
+                    {...(s === shown ? { fetchpriority: 'high' } : {})}
+                    style={{
+                      position: 'absolute',
+                      left: p.x,
+                      top: p.y,
+                      width: p.w,
+                      height: p.h,
+                      maxWidth: 'none',
+                    }}
+                  />
+                </div>
+              )
+            })}
+        </div>
+        <div ref={host} className="absolute inset-0" />
+      </div>
+      <HeroButtons side={side} chosen={chosen} lang={lang} onChoose={onChoose} />
+    </section>
+  )
+}

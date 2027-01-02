@@ -1,16 +1,58 @@
-:root,
-[data-theme='light'] {
-  --bg: #f6f4ef;
-  --fg: #161616;
-  --muted: #5c5a55;
-  --line: rgba(22, 22, 22, 0.14);
-  --accent: #c2562b;
+/* The two sides of the page. --bg and --fg stay as aliases so older classes keep working;
+   they are repeated per side so a nested data-side resolves them again. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 48px;
+  --space-6: 96px;
+  --space-7: 160px;
+  --radius-pill: 999px;
+  --radius-card: 28px;
+  --radius-crisp: 4px;
+  --time-touch: 160ms;
+  --time-roll: 520ms;
+  --time-sweep: 900ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-sweep: cubic-bezier(0.76, 0, 0.24, 1);
+  --font-display: 'Anybody', 'Arial Black', sans-serif;
+  --font-body: 'Instrument Sans', 'Segoe UI', sans-serif;
 }
 
-[data-theme='dark'] {
-  --bg: #0c0c0c;
-  --fg: #d7e2ea;
-  --muted: #9aa7b0;
-  --line: rgba(215, 226, 234, 0.16);
-  --accent: #e0764a;
+:root,
+[data-side='formal'] {
+  --ground: #e4e3e8;
+  --surface: #fafafb;
+  --ink: #1d181c;
+  --muted: #5e5963;
+  --accent: #a81c2a;
+  --on-accent: #fafafb;
+  --accent-deep: #7e0f1c;
+  --support: #1d181c;
+  --on-support: #fafafb;
+  --line: #7a7581;
+  --bg: var(--ground);
+  --fg: var(--ink);
+  --display-stretch: 75%;
+  --display-weight: 600;
+  --radius-button: var(--radius-crisp);
+}
+
+[data-side='fun'] {
+  --ground: #c3c9ec;
+  --surface: #fbeadd;
+  --ink: #1d181c;
+  --muted: #4a4452;
+  --accent: #a81c2a;
+  --on-accent: #fbeadd;
+  --accent-deep: #7e0f1c;
+  --support: #3f5580;
+  --on-support: #fbeadd;
+  --line: #1d181c;
+  --bg: var(--ground);
+  --fg: var(--ink);
+  --display-stretch: 125%;
+  --display-weight: 800;
+  --radius-button: var(--radius-pill);
 }

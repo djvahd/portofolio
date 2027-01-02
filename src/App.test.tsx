@@ -1,35 +1,33 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import App from './App'
 import { mockMatchMedia } from './test/matchMedia'
 
 beforeEach(() => {
   localStorage.clear()
-  mockMatchMedia(() => false)
+  window.history.replaceState(null, '', '/')
+  mockMatchMedia((q) => q.includes('reduce'))
 })
 
 it('renders every section in order', () => {
   render(<App />)
-  expect(screen.getByRole('heading', { level: 1, name: 'Adriel' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
   const h2s = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-  expect(h2s).toEqual([
-    'Selected work',
-    'About',
-    'Contact',
-  ])
+  expect(h2s).toEqual(['Selected work', 'About', 'Contact'])
   expect(screen.getAllByRole('article')).toHaveLength(8)
 })
 
-it('keeps everything after the hero in the opposite theme', () => {
-  render(<App />)
-  const page = document.documentElement.getAttribute('data-theme')
-  const below = screen.getByRole('main').querySelector(':scope > div[data-theme]')
-  expect(below).not.toBeNull()
-  expect(below?.getAttribute('data-theme')).not.toBe(page)
-  expect(below).toContainElement(screen.getByRole('heading', { name: 'Selected work' }))
-})
-
-it('offers a skip link and a theme toggle', () => {
+it('offers a skip link in the chosen language', () => {
   render(<App />)
   expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#work')
-  expect(screen.getByRole('button', { name: /Switch to (dark|light) theme/ })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Bahasa Indonesia' }))
+  expect(screen.getByRole('link', { name: 'Langsung ke isi' })).toHaveAttribute('href', '#work')
+})
+
+it('switches the whole page to the other side', () => {
+  render(<App />)
+  expect(document.documentElement.dataset.side).toBe('formal')
+  fireEvent.click(screen.getByRole('switch'))
+  expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true')
+  expect(document.documentElement.dataset.side).toBe('fun')
+  expect(window.location.search).toBe('?sisi=fun')
 })

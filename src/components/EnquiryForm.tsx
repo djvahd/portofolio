@@ -22,7 +22,7 @@ export function mailtoFor(data: FormData, to: string) {
 type Status = 'idle' | 'sending' | 'sent' | 'mailto' | 'error'
 
 const input =
-  'mt-2 w-full rounded-xl border border-line bg-bg px-4 py-3 text-base text-fg placeholder:text-muted focus:border-fg focus:outline-none'
+  'mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-fg placeholder:text-muted focus:border-fg'
 
 export function EnquiryForm({ endpoint = profile.formEndpoint }: { endpoint?: string | null }) {
   const [status, setStatus] = useState<Status>('idle')
@@ -117,7 +117,7 @@ export function EnquiryForm({ endpoint = profile.formEndpoint }: { endpoint?: st
         <button
           type="submit"
           disabled={status === 'sending'}
-          className="rounded-full bg-fg px-6 py-3 font-medium text-bg disabled:opacity-60"
+          className="btn"
         >
           {status === 'sending' ? 'Sending...' : 'Send enquiry'}
         </button>

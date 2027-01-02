@@ -26,29 +26,38 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- The hero portrait is the largest thing on screen: fetch it before the JS bundle asks for it -->
-    <link rel="preload" as="image" href="/images/hero-cutout.webp" type="image/webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/images/hero-formal.webp" type="image/webp" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
-        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap"
         rel="stylesheet"
       />
     </noscript>
     <script>
-      try {
-        var t = localStorage.getItem('theme');
-        if (t !== 'light' && t !== 'dark') {
-          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      // Side and language are set before the first paint, so nothing flashes
+      (function () {
+        var root = document.documentElement;
+        var params = new URLSearchParams(location.search);
+        root.dataset.side = params.get('sisi') === 'fun' ? 'fun' : 'formal';
+        var lang = params.get('bahasa');
+        if (lang !== 'en' && lang !== 'id') {
+          try {
+            lang = localStorage.getItem('bahasa');
+          } catch (e) {}
         }
-        document.documentElement.dataset.theme = t;
-      } catch (e) {}
+        if (lang !== 'en' && lang !== 'id') {
+          lang = /^id/i.test(navigator.language) ? 'id' : 'en';
+        }
+        root.lang = lang;
+      })();
     </script>
   </head>
   <body>
