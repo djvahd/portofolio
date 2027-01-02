@@ -38,12 +38,12 @@ describe('cv downloads', () => {
 describe('projects', () => {
   it('contains exactly these projects in order, with no Smart Odong', () => {
     expect(projects.map((p) => p.slug)).toEqual([
+      'photobooth',
+      'harmoni-clothing',
       'demo-physio',
       'demo-renovations',
       'demo-cafe',
       'arsipia',
-      'photobooth',
-      'harmoni-clothing',
       'belajar-aljabar-linear',
       'rapi-rapi',
     ])
@@ -62,9 +62,9 @@ describe('projects', () => {
   it('has complete fields and valid image/link shapes', () => {
     for (const p of projects) {
       expect(p.title).not.toBe('')
-      expect(p.role).not.toBe('')
+      expect(p.role.en && p.role.id).toBeTruthy()
       expect(p.year).toMatch(/^\d{4}$/)
-      expect(p.description).not.toBe('')
+      expect(p.description.en && p.description.id).toBeTruthy()
       expect(p.image).toBe(`/images/projects/${p.slug}.webp`)
       expect(existsSync(`public${p.image}`)).toBe(true)
       expect(p.liveUrl === null || /^(https:\/\/|\/demos\/)/.test(p.liveUrl)).toBe(true)
@@ -74,8 +74,8 @@ describe('projects', () => {
 
   it('gives every project a problem, what I built and a result', () => {
     for (const p of projects) {
-      expect(p.caseStudy?.problem).toBeTruthy()
-      expect(p.caseStudy?.built).toBeTruthy()
+      expect(p.caseStudy?.problem.id).toBeTruthy()
+      expect(p.caseStudy?.built.id).toBeTruthy()
       expect(p.caseStudy?.result).toBeTruthy()
     }
   })

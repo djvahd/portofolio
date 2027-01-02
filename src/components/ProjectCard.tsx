@@ -1,7 +1,8 @@
 import type { Project } from '../data/projects'
+import type { Lang } from '../types'
 import { ImageWithFallback } from './ImageWithFallback'
 
-function CardBody({ project }: { project: Project }) {
+function CardBody({ project, lang }: { project: Project; lang: Lang }) {
   return (
     <>
       <div className="aspect-[16/9] overflow-hidden rounded-2xl border border-line">
@@ -15,16 +16,16 @@ function CardBody({ project }: { project: Project }) {
         <div>
           <h3 className="font-display text-2xl md:text-3xl">{project.title}</h3>
           <p className="mt-1 text-sm text-muted">
-            {[project.role, project.year, project.note].filter(Boolean).join(' · ')}
+            {[project.role[lang], project.year, project.note?.[lang]].filter(Boolean).join(' · ')}
           </p>
-          <p className="mt-3 max-w-xl text-muted">{project.description}</p>
+          <p className="mt-3 max-w-xl text-muted">{project.description[lang]}</p>
           {project.caseStudy && (
             <dl className="mt-5 max-w-xl space-y-3 text-sm">
               {(
                 [
-                  ['Problem', project.caseStudy.problem],
-                  ['What I built', project.caseStudy.built],
-                  ['Result', project.caseStudy.result],
+                  ['Problem', project.caseStudy.problem[lang]],
+                  ['What I built', project.caseStudy.built[lang]],
+                  ['Result', project.caseStudy.result[lang]],
                 ] as const
               ).map(([term, text]) => (
                 <div key={term}>
@@ -50,7 +51,7 @@ function CardBody({ project }: { project: Project }) {
   )
 }
 
-export function ProjectCard({ project }: { project: Project }) {
+export function ProjectCard({ project, lang = 'en' }: { project: Project; lang?: Lang }) {
   return (
     <article className="group">
       {project.liveUrl ? (
@@ -60,11 +61,11 @@ export function ProjectCard({ project }: { project: Project }) {
           rel="noopener noreferrer"
           className="block"
         >
-          <CardBody project={project} />
+          <CardBody project={project} lang={lang} />
         </a>
       ) : (
         <div>
-          <CardBody project={project} />
+          <CardBody project={project} lang={lang} />
         </div>
       )}
       {project.download && (
@@ -73,7 +74,7 @@ export function ProjectCard({ project }: { project: Project }) {
           download
           className="btn mt-5"
         >
-          {project.download.label}
+          {project.download.label[lang]}
         </a>
       )}
     </article>

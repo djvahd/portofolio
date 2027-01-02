@@ -112,28 +112,28 @@ it('stops painting over a button and does not drag a line away from it', () => {
   expect(motion.step(1516).stroke).toEqual([])
 })
 
-const spilled = (frames: ReturnType<typeof run>) => frames.some((f) => f.stroke.length > 0)
+const painted = (frames: ReturnType<typeof run>) => frames.some((f) => f.stroke.length > 0)
 
-it('spills by itself shortly after load, then again after a pause', () => {
+it('weaves by itself shortly after load, and again and again with a short rest', () => {
   const motion = start(false)
-  expect(spilled(run(motion, 1016, 1890))).toBe(false)
-  expect(spilled(run(motion, 1900, 3100))).toBe(true)
-  run(motion, 3116, 3300)
-  expect(spilled(run(motion, 3316, 7000))).toBe(false)
-  expect(spilled(run(motion, 7016, 8400))).toBe(true)
+  expect(painted(run(motion, 1016, 1890))).toBe(false)
+  expect(painted(run(motion, 1900, 4400))).toBe(true)
+  run(motion, 4416, 4500)
+  expect(painted(run(motion, 4516, 5880))).toBe(false)
+  expect(painted(run(motion, 5896, 8300))).toBe(true)
 })
 
-it('gives way to real input and waits four seconds after it', () => {
+it('gives way to real input and waits two seconds after it', () => {
   const motion = start(false)
   run(motion, 1016, 2400)
   motion.poke(2400)
-  expect(spilled(run(motion, 2416, 6390))).toBe(false)
-  expect(spilled(run(motion, 6406, 7600))).toBe(true)
+  expect(painted(run(motion, 2416, 4390))).toBe(false)
+  expect(painted(run(motion, 4406, 6000))).toBe(true)
 })
 
-it('spills on a chosen side too, but never with reduced motion', () => {
-  expect(spilled(run(start(true), 1016, 9000))).toBe(true)
-  expect(spilled(run(start(false, true), 1016, 9000))).toBe(false)
+it('weaves on a chosen side too, but never with reduced motion', () => {
+  expect(painted(run(start(true), 1016, 9000))).toBe(true)
+  expect(painted(run(start(false, true), 1016, 9000))).toBe(false)
 })
 
 it('sweeps to the chosen side and then stays there', () => {
@@ -160,26 +160,31 @@ it('changes side at once and ignores the pointer with reduced motion', () => {
   expect(motion.step(1116)).toMatchObject({ base: 'fun', sweeps: [], look: { x: 0, y: 0 } })
 })
 
-it('survives a resize or a leaving pointer in the middle of its own spill', () => {
+it('survives a resize or a leaving pointer in the middle of its own weave', () => {
   for (const interrupt of ['resize', 'leave'] as const) {
     const motion = start(false)
-    run(motion, 1016, 2200) // the first spill is under way
+    run(motion, 1016, 2200) // the first weave is under way
     if (interrupt === 'resize') motion.resize(layoutHero(900, 700))
     else motion.leave()
     expect(() => run(motion, 2216, 3000)).not.toThrow()
   }
 })
 
-it('spills at a new place each time, and outwards in several directions', () => {
-  const centres = [0.1, 0.5, 0.9].map((value) => {
-    const frames = run(start(false, false, () => value), 1016, 3100).filter((f) => f.stroke.length)
-    const [puddle, ...arms] = frames[3].stroke
-    expect(arms.length).toBeGreaterThanOrEqual(4)
-    // the pushes point all ways, so together they nearly cancel out
-    const sum = Math.hypot(...[0, 1].map((i) => arms.reduce((t, a) => t + (i ? a.vy : a.vx), 0)))
-    const total = arms.reduce((t, a) => t + Math.hypot(a.vx, a.vy), 0)
-    expect(sum / total).toBeLessThan(0.5)
-    return puddle.ax
-  })
-  expect(new Set(centres.map(Math.round)).size).toBe(3)
+it('crosses most of the hero, down and then up, a little different each time', () => {
+  let n = 0
+  const motion = start(false, false, () => (n++ * 0.37) % 1)
+  const weaves = [run(motion, 1900, 4500), run(motion, 5800, 8500)].map((frames) =>
+    frames.flatMap((f) => f.stroke),
+  )
+  for (const weave of weaves) {
+    const xs = weave.map((s) => s.bx)
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(550)
+    const ys = weave.map((s) => s.by)
+    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(300)
+  }
+  const [down, up] = weaves
+  expect(down.at(-1)!.by).toBeGreaterThan(down[0].by)
+  expect(up.at(-1)!.by).toBeLessThan(up[0].by)
+  const width = (weave: typeof down) => Math.max(...weave.map((s) => s.bx))
+  expect(Math.abs(width(down) - width(up))).toBeGreaterThan(5)
 })

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import type { MotionValue } from 'framer-motion'
 import { profile } from '../data/profile'
 import { ui } from '../data/ui'
 import { blobPath } from '../hooks/useSmoothMouse'
@@ -10,6 +11,11 @@ import { HeroMotion, type Frame } from './liquid/motion'
 import { FONT, LINE, LOOKS, fitWords, fontOf } from './liquid/word'
 
 const WORDS: Record<Side, string> = { formal: profile.roles.base, fun: profile.roles.reveal }
+// The same badges as in src/stage: change them there and here together
+const PICTURES: Record<Side, string> = {
+  formal: '/images/hero-formal.webp',
+  fun: '/images/hero-fun-badges.webp',
+}
 const SIDES: Side[] = ['formal', 'fun']
 const FONT_WAIT = 1500 // ms; after this the canvas starts with whatever font there is
 
@@ -30,7 +36,7 @@ async function loadAssets(): Promise<Assets> {
   const map = (name: string) => loadImage(`/images/hero-${name}.webp`).catch(() => null)
   const [formal, fun, relief, shadow] = await Promise.all([
     loadImage('/images/hero-formal.webp'),
-    loadImage('/images/hero-fun.webp'),
+    loadImage(PICTURES.fun),
     map('depth'),
     map('shadow'),
   ])
@@ -58,9 +64,11 @@ interface Props {
   lang: Lang
   origin: { x: number; y: number } | null
   onChoose: (side: Side, origin: { x: number; y: number }) => void
+  /** 0 to 1: how far the hero has come to rest as a plain picture. At 1 something else shows it */
+  settle?: MotionValue<number>
 }
 
-export function LiquidHero({ side, chosen, lang, origin, onChoose }: Props) {
+export function LiquidHero({ side, chosen, lang, origin, onChoose, settle }: Props) {
   const section = useRef<HTMLElement>(null)
   const host = useRef<HTMLDivElement>(null)
   const layers = useRef<Record<Side, HTMLDivElement | null>>({ formal: null, fun: null })
@@ -92,6 +100,9 @@ export function LiquidHero({ side, chosen, lang, origin, onChoose }: Props) {
       if (gl && last && now - last > 500) gl.clear() // no stale trail after a pause
       last = now
       const frame = motion.step(now)
+      const rest = 1 - (settle?.get() ?? 0)
+      frame.look = { x: frame.look.x * rest, y: frame.look.y * rest }
+      frame.blob = { ...frame.blob, r: frame.blob.r * rest }
       // With no liquid and a pointer at rest nothing moves: skip the drawing
       const key = JSON.stringify([frame.base, frame.blob.r, frame.look, frame.sweeps], (_, v) =>
         typeof v === 'number' ? Math.round(v * 1000) : v,
@@ -100,7 +111,7 @@ export function LiquidHero({ side, chosen, lang, origin, onChoose }: Props) {
       const moving = frame.stroke.length > 0 || gl?.alive || drop || key !== still
       still = key
       if (moving) {
-        if (gl) gl.render(frame, dt, current)
+        if (gl) gl.render(frame, dt, current, 1 - rest)
         else {
           SIDES.forEach((s) => {
             const node = layers.current[s]
@@ -113,7 +124,7 @@ export function LiquidHero({ side, chosen, lang, origin, onChoose }: Props) {
       schedule()
     }
     const schedule = () => {
-      if (!raf && alive && visible && !document.hidden) raf = requestAnimationFrame(draw)
+      if (!raf && alive && visible && (settle?.get() ?? 0) < 1 && !document.hidden) raf = requestAnimationFrame(draw)
     }
     wakeRef.current = () => {
       still = ''
@@ -129,7 +140,7 @@ export function LiquidHero({ side, chosen, lang, origin, onChoose }: Props) {
       gl?.resize(current, dpr(w, h), WORDS)
       still = ''
       // Draw at once: a resized canvas is blank until the next frame
-      if (gl) gl.render(motion.step(performance.now()), 0, current)
+      if (gl) gl.render(motion.step(performance.now()), 0, current, settle?.get())
       schedule()
     }
     // Capped in total pixels too: a large sharp screen would outrun a built-in graphics chip
@@ -200,9 +211,11 @@ export function LiquidHero({ side, chosen, lang, origin, onChoose }: Props) {
     })
     seen.observe(el)
     startGL().catch(toFallback)
+    const unsettle = settle?.on('change', () => wakeRef.current())
 
     return () => {
       alive = false
+      unsettle?.()
       cancelAnimationFrame(raf)
       window.removeEventListener('pointermove', onPointer)
       el.removeEventListener('touchstart', onTouch)
@@ -219,7 +232,7 @@ export function LiquidHero({ side, chosen, lang, origin, onChoose }: Props) {
       setGlReady(false)
     }
     // side and chosen are only the starting state here; changes go through the effect below
-  }, [reduced])
+  }, [reduced, settle])
 
   useEffect(() => {
     const rect = section.current!.getBoundingClientRect()
@@ -290,12 +303,13 @@ export function LiquidHero({ side, chosen, lang, origin, onChoose }: Props) {
                       fontStretch: LOOKS[s].stretch,
                       lineHeight: LINE,
                       color: LOOKS[s].ink,
+                      opacity: 'calc(1 - var(--settle, 0))',
                     }}
                   >
                     {WORDS[s]}
                   </p>
                   <img
-                    src={`/images/hero-${s}.webp`}
+                    src={PICTURES[s]}
                     alt=""
                     {...(s === shown ? { fetchpriority: 'high' } : {})}
                     style={{

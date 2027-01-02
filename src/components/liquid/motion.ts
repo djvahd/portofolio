@@ -13,11 +13,12 @@ import {
 /** What the hero is doing, frame by frame. The canvas and the HTML fallback both draw from this. */
 
 const LOOK_TAU = 600 // slow on purpose: a head has weight
-const BLOOM_FIRST = 900 // after load, so visitors discover the liquid
-const BLOOM_IDLE = 4000 // without input
-const BLOOM_GAP = 4000 // at least, between two blooms
-const BLOOM_SPREAD = 2500 // up to this much longer, so they never tick like a clock
-const BLOOM_MS = 1300
+const WEAVE_FIRST = 900 // after load, so visitors discover the liquid
+const WEAVE_IDLE = 2000 // without input
+const WEAVE_REST = 1500 // between two weaves
+const WEAVE_MS = 2500
+const WEAVE_TURNS = 2 // there and back across the hero
+const WEAVE_WIDTH = 0.85 // its brush is at least this wide, also where it turns
 const NEW_STROKE = 150 // ms of silence after which the pointer does not drag a line from afar
 const FAST = 1.4 // px/ms at which the brush is at full width
 const SPEED_TAU = 70
@@ -40,11 +41,13 @@ export interface Segment {
   vy: number
 }
 
-/** A spill of liquid that starts somewhere at random and runs out in a few directions. */
-interface Bloom extends Point {
+/** With no one at the controls, the liquid weaves across the hero: down, then up again. */
+interface Weave {
   start: number
-  done: number // 0..1, how far it has spread
-  arms: { angle: number; bend: number; reach: number; size: number }[]
+  down: boolean
+  side: 1 | -1 // where it sets off
+  reach: number // share of the width
+  lean: number // shifts the turns up or down, so no two weaves cover the same spots
 }
 
 export interface Frame {
@@ -78,8 +81,9 @@ export class HeroMotion {
   private lastInput = -Infinity
   private lastMove = -Infinity
   private lastNow = 0
-  private bloomAt = 0
-  private bloom: Bloom | null = null
+  private weaveAt = 0
+  private weave: Weave | null = null
+  private down = true
 
   constructor(
     side: Side,
@@ -130,7 +134,7 @@ export class HeroMotion {
   /** Any real input: the self-made liquid gives way. */
   poke(now: number) {
     this.lastInput = now
-    this.bloom = null
+    if (this.weave) this.cut()
   }
 
   leave() {
@@ -141,11 +145,13 @@ export class HeroMotion {
   step(now: number): Frame {
     const layout = this.layout!
     const { rest, w, h } = layout
-    if (!this.lastNow) this.bloomAt = now + BLOOM_FIRST
+    if (!this.lastNow) this.weaveAt = now + WEAVE_FIRST
     const dt = clamp(now - (this.lastNow || now), 0, 64)
     this.lastNow = now
 
-    const stroke = [...this.paint(now, dt, w), ...this.spread(now, dt, layout)]
+    this.wander(now, dt, layout)
+    const stroke = this.paint(now, dt, w)
+    if (this.weave && now - this.weave.start >= WEAVE_MS) this.cut()
     if (!this.reduced) this.melt(now, dt, w)
 
     const lookAt = this.reduced ? null : this.pointer
@@ -186,6 +192,10 @@ export class HeroMotion {
   }
 
   private cut() {
+    if (this.weave) {
+      this.weave = null
+      this.weaveAt = this.lastNow + WEAVE_REST
+    }
     this.raw = this.mid = null
     this.queue = []
   }
@@ -213,7 +223,7 @@ export class HeroMotion {
     this.speed += (length / dt - this.speed) * followFactor(dt, SPEED_TAU)
     if (this.sweeps.length || length < 0.5) return []
 
-    const size = brushRadius(w) * Math.sqrt(clamp(this.speed / FAST, 0, 1))
+    const size = brushRadius(w) * this.strength()
     const push = Math.min(this.speed * 1000 * PUSH, MAX_PUSH)
     const n = Math.max(1, Math.floor(PIECES / curves.length))
     const stroke: Segment[] = []
@@ -244,10 +254,8 @@ export class HeroMotion {
 
   /** The fallback's drop: follows the stroke, and shrinks where it is once that stops. */
   private melt(now: number, dt: number, w: number) {
-    const { bloom } = this
-    const to = bloom ?? (now - this.painted < 90 && !this.sweeps.length ? this.mid : null)
-    const strength = bloom ? bloom.done * 1.3 : Math.sqrt(clamp(this.speed / FAST, 0, 1))
-    const target = to ? brushRadius(w) * DROP_SIZE * strength : 0
+    const to = now - this.painted < 90 && !this.sweeps.length ? this.mid : null
+    const target = to ? brushRadius(w) * DROP_SIZE * this.strength() : 0
     const { blob } = this
     const before = { x: blob.x, y: blob.y }
     const grown = blob.r > 0
@@ -262,59 +270,39 @@ export class HeroMotion {
     if (!to && blob.r < 3) blob.r = 0
   }
 
-  /** With no one at the controls, liquid wells up now and then at a new place near the portrait. */
-  private spread(now: number, dt: number, { portrait: p, w, h }: Layout): Segment[] {
-    const idle = now - this.lastInput >= BLOOM_IDLE
-    if (this.reduced || this.sweeps.length || !idle) {
-      this.bloom = null
-      return []
+  /** 0..1, how wide the brush is at this speed. */
+  private strength() {
+    const strength = Math.sqrt(clamp(this.speed / FAST, 0, 1))
+    return this.weave ? Math.max(strength, WEAVE_WIDTH) : strength
+  }
+
+  /** Idle: an unseen pointer draws the weave, through the same brush as a real one. */
+  private wander(now: number, dt: number, { w, h }: Layout) {
+    if (this.reduced || this.sweeps.length) {
+      if (this.weave) this.cut()
+      return
     }
-    const brush = brushRadius(w)
-    const between = (a: number, b: number) => a + (b - a) * this.random()
-    if (!this.bloom) {
-      if (now < this.bloomAt) return []
-      const count = Math.round(between(5, 7))
-      const turn = between(0, 2 * Math.PI)
-      this.bloom = {
-        // clear of the header above and the buttons below
-        x: clamp(between(p.x + p.w * 0.1, p.x + p.w * 0.9), brush, w - brush),
-        y: between(Math.max(90, h * 0.16), h * 0.68),
+    if (!this.weave) {
+      if (now < this.weaveAt || now - this.lastInput < WEAVE_IDLE) return
+      const between = (a: number, b: number) => a + (b - a) * this.random()
+      this.weave = {
         start: now,
-        done: 0,
-        arms: Array.from({ length: count }, (_, i) => ({
-          angle: turn + ((i + between(-0.45, 0.45)) / count) * 2 * Math.PI,
-          bend: between(-1.5, 1.5),
-          reach: brush * between(1.3, 4.2),
-          size: between(0.4, 0.8),
-        })),
+        down: this.down,
+        side: this.random() < 0.5 ? 1 : -1,
+        reach: between(0.62, 0.8),
+        lean: between(-0.06, 0.06),
       }
+      this.down = !this.down
     }
-    if (!dt) return []
-    const { bloom } = this
-    const t = clamp((now - bloom.start) / BLOOM_MS, 0, 1)
-    const from = bloom.done
-    const to = 1 - (1 - t) ** 1.7 // quick at first, then it creeps
-    bloom.done = to
-    const arms = bloom.arms.map(({ angle, bend, reach, size }) => {
-      const at = (u: number) => ({
-        x: bloom.x + Math.cos(angle + bend * u) * reach * u,
-        y: bloom.y + Math.sin(angle + bend * u) * reach * u,
-      })
-      const a = at(from)
-      const b = at(to)
-      // swells out of a point, and thins towards the tip of each arm
-      const r = brush * size * Math.min(1, t * 5) * (1 - 0.5 * to)
-      const push = (PUSH * 1000) / dt
-      return { ax: a.x, ay: a.y, bx: b.x, by: b.y, r, vx: (b.x - a.x) * push, vy: (b.y - a.y) * push }
-    })
-    if (t >= 1) {
-      this.bloom = null
-      this.bloomAt = now + BLOOM_GAP + this.random() * BLOOM_SPREAD
+    const { start, down, side, reach, lean } = this.weave
+    const at = (time: number) => {
+      const t = clamp((time - start) / WEAVE_MS, 0, 1)
+      const eased = t * t * (3 - 2 * t)
+      const swing = Math.cos(eased * WEAVE_TURNS * 2 * Math.PI) * side
+      const depth = down ? t : 1 - t
+      return { x: w * (0.5 + (swing * reach) / 2), y: h * (0.24 + 0.5 * depth + lean * swing) }
     }
-    // the puddle they run out of: it holds them together until they let go
-    const { x, y } = bloom
-    const r = brush * 0.95 * Math.min(1, t * 4) * (1 - 0.55 * t)
-    const stroke = [{ ax: x, ay: y, bx: x, by: y, r, vx: 0, vy: 0 }, ...arms]
-    return stroke.filter((s) => s.r >= 3)
+    if (!this.raw) return this.start(at(now))
+    this.queue.push(at(now - dt / 2), at(now))
   }
 }

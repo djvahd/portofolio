@@ -1,7 +1,44 @@
 import { useState, type FormEvent } from 'react'
 import { profile } from '../data/profile'
+import type { Lang, Text } from '../types'
 
 export const NEEDS = ['A new website', 'A redesign of my current site', 'Help with an existing site', 'Not sure yet']
+
+const NEED_LABELS: Record<string, Text> = {
+  'A new website': { en: 'A new website', id: 'Website baru' },
+  'A redesign of my current site': { en: 'A redesign of my current site', id: 'Desain ulang website-ku' },
+  'Help with an existing site': { en: 'Help with an existing site', id: 'Bantuan untuk website yang sudah ada' },
+  'Not sure yet': { en: 'Not sure yet', id: 'Belum yakin' },
+}
+
+const T = {
+  name: { en: 'Your name', id: 'Nama kamu' },
+  email: { en: 'Email', id: 'Email' },
+  business: { en: 'Business name', id: 'Nama usaha' },
+  website: { en: 'Current website', id: 'Website sekarang' },
+  websiteHint: { en: 'yourbusiness.com.au, or none yet', id: 'usahamu.com, atau belum ada' },
+  need: { en: 'What do you need?', id: 'Kamu butuh apa?' },
+  choose: { en: 'Choose one', id: 'Pilih satu' },
+  message: { en: 'Anything else? (optional)', id: 'Ada cerita lain? (boleh kosong)' },
+  messageHint: {
+    en: 'What should the site help with? More bookings, more quote requests...',
+    id: 'Websitenya mau bantu apa? Lebih banyak booking, lebih banyak yang tanya harga...',
+  },
+  send: { en: 'Send enquiry', id: 'Kirim' },
+  sending: { en: 'Sending...', id: 'Lagi dikirim...' },
+  sent: {
+    en: "Thanks, your enquiry is on its way. I'll reply by email.",
+    id: 'Makasih, pesanmu sudah meluncur. Nanti kubalas lewat email.',
+  },
+  mailto: {
+    en: "Your email app should open with the details filled in. If it didn't, email me at",
+    id: 'Aplikasi emailmu harusnya terbuka dengan isian tadi. Kalau tidak, kirim email ke',
+  },
+  error: {
+    en: "Sorry, that didn't send. Please email me at",
+    id: 'Maaf, pesannya gagal terkirim. Kirim email saja ke',
+  },
+} satisfies Record<string, Text>
 
 const FIELDS: [name: string, label: string][] = [
   ['name', 'Name'],
@@ -24,7 +61,13 @@ type Status = 'idle' | 'sending' | 'sent' | 'mailto' | 'error'
 const input =
   'mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-fg placeholder:text-muted focus:border-fg'
 
-export function EnquiryForm({ endpoint = profile.formEndpoint }: { endpoint?: string | null }) {
+export function EnquiryForm({
+  endpoint = profile.formEndpoint,
+  lang = 'en',
+}: {
+  endpoint?: string | null
+  lang?: Lang
+}) {
   const [status, setStatus] = useState<Status>('idle')
   const email = profile.email ?? ''
 
@@ -55,7 +98,7 @@ export function EnquiryForm({ endpoint = profile.formEndpoint }: { endpoint?: st
   if (status === 'sent') {
     return (
       <p role="status" className="rounded-2xl border border-line p-6 text-lg">
-        Thanks, your enquiry is on its way. I&apos;ll reply by email.
+        {T.sent[lang]}
       </p>
     )
   }
@@ -63,44 +106,46 @@ export function EnquiryForm({ endpoint = profile.formEndpoint }: { endpoint?: st
   return (
     <form onSubmit={onSubmit} className="grid gap-5 md:grid-cols-2">
       <label className="block">
-        <span className="text-sm text-muted">Your name</span>
+        <span className="text-sm text-muted">{T.name[lang]}</span>
         <input name="name" required autoComplete="name" className={input} />
       </label>
       <label className="block">
-        <span className="text-sm text-muted">Email</span>
+        <span className="text-sm text-muted">{T.email[lang]}</span>
         <input name="email" type="email" required autoComplete="email" className={input} />
       </label>
       <label className="block">
-        <span className="text-sm text-muted">Business name</span>
+        <span className="text-sm text-muted">{T.business[lang]}</span>
         <input name="business" required autoComplete="organization" className={input} />
       </label>
       <label className="block">
-        <span className="text-sm text-muted">Current website</span>
+        <span className="text-sm text-muted">{T.website[lang]}</span>
         <input
           name="website"
           inputMode="url"
           autoComplete="url"
-          placeholder="yourbusiness.com.au, or none yet"
+          placeholder={T.websiteHint[lang]}
           className={input}
         />
       </label>
       <label className="block md:col-span-2">
-        <span className="text-sm text-muted">What do you need?</span>
+        <span className="text-sm text-muted">{T.need[lang]}</span>
         <select name="need" required defaultValue="" className={input}>
           <option value="" disabled>
-            Choose one
+            {T.choose[lang]}
           </option>
           {NEEDS.map((n) => (
-            <option key={n}>{n}</option>
+            <option key={n} value={n}>
+              {NEED_LABELS[n][lang]}
+            </option>
           ))}
         </select>
       </label>
       <label className="block md:col-span-2">
-        <span className="text-sm text-muted">Anything else? (optional)</span>
+        <span className="text-sm text-muted">{T.message[lang]}</span>
         <textarea
           name="message"
           rows={4}
-          placeholder="What should the site help with? More bookings, more quote requests..."
+          placeholder={T.messageHint[lang]}
           className={input}
         />
       </label>
@@ -119,11 +164,11 @@ export function EnquiryForm({ endpoint = profile.formEndpoint }: { endpoint?: st
           disabled={status === 'sending'}
           className="btn"
         >
-          {status === 'sending' ? 'Sending...' : 'Send enquiry'}
+          {status === 'sending' ? T.sending[lang] : T.send[lang]}
         </button>
         {status === 'mailto' && (
           <p role="status" className="mt-4 text-muted">
-            Your email app should open with the details filled in. If it didn&apos;t, email me at{' '}
+            {T.mailto[lang]}{' '}
             <a href={`mailto:${email}`} className="underline">
               {email}
             </a>
@@ -132,7 +177,7 @@ export function EnquiryForm({ endpoint = profile.formEndpoint }: { endpoint?: st
         )}
         {status === 'error' && (
           <p role="alert" className="mt-4 text-muted">
-            Sorry, that didn&apos;t send. Please email me at{' '}
+            {T.error[lang]}{' '}
             <a href={`mailto:${email}`} className="underline">
               {email}
             </a>

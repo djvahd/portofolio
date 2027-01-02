@@ -56,3 +56,20 @@ it('builds a prefilled email when there is no endpoint', () => {
   expect(body).toContain('Needs: Landing page')
   expect(body).toContain('Website: -')
 })
+
+
+it('speaks Indonesian but still submits the English values', async () => {
+  const fetch = vi.fn().mockResolvedValue({ ok: true })
+  vi.stubGlobal('fetch', fetch)
+  const user = userEvent.setup()
+  render(<EnquiryForm endpoint="https://forms.example/f/abc" lang="id" />)
+  await user.type(screen.getByLabelText('Nama kamu'), 'Sari')
+  await user.type(screen.getByLabelText('Email'), 'sari@example.com')
+  await user.type(screen.getByLabelText('Nama usaha'), 'Warung Sari')
+  await user.selectOptions(screen.getByLabelText('Kamu butuh apa?'), 'Website baru')
+  await user.click(screen.getByRole('button', { name: 'Kirim' }))
+  const sent = fetch.mock.calls[0][1].body as URLSearchParams
+  expect(sent.get('need')).toBe('A new website')
+  expect([...sent.keys()]).toEqual(['name', 'email', 'business', 'website', 'need', 'message', '_gotcha'])
+  expect(await screen.findByRole('status')).toHaveTextContent('pesanmu sudah meluncur')
+})

@@ -2,12 +2,15 @@ import { render, screen } from '@testing-library/react'
 import { ProjectCard } from './ProjectCard'
 import type { Project } from '../data/projects'
 
+const both = (text: string) => ({ en: text, id: text })
+
 const base: Project = {
   slug: 'demo',
+  category: 'business',
   title: 'Demo Project',
-  role: 'Developer',
+  role: both('Developer'),
   year: '2026',
-  description: 'A demo description.',
+  description: both('A demo description.'),
   image: '/images/projects/demo.webp',
   liveUrl: null,
   note: null,
@@ -33,7 +36,7 @@ it('shows a coming-soon note and no link without a live URL', () => {
 it('shows a download button instead of the coming-soon note', () => {
   render(
     <ProjectCard
-      project={{ ...base, download: { href: '/downloads/demo.apk', label: 'Download APK' } }}
+      project={{ ...base, download: { href: '/downloads/demo.apk', label: both('Download APK') } }}
     />,
   )
   const link = screen.getByRole('link', { name: 'Download APK' })
@@ -43,14 +46,14 @@ it('shows a download button instead of the coming-soon note', () => {
 })
 
 it('adds the note to the role line', () => {
-  render(<ProjectCard project={{ ...base, note: 'Site in Indonesian' }} />)
+  render(<ProjectCard project={{ ...base, note: both('Site in Indonesian') }} />)
   expect(screen.getByText('Developer · 2026 · Site in Indonesian')).toBeInTheDocument()
 })
 
 it('shows the case study when there is one', () => {
   render(
     <ProjectCard
-      project={{ ...base, caseStudy: { problem: 'Slow site.', built: 'A fast one.', result: '1 s.' } }}
+      project={{ ...base, caseStudy: { problem: both('Slow site.'), built: both('A fast one.'), result: both('1 s.') } }}
     />,
   )
   for (const t of ['Problem', 'What I built', 'Result', 'Slow site.', 'A fast one.', '1 s.']) {

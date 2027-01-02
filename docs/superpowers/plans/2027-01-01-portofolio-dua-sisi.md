@@ -262,7 +262,7 @@ src/
 - Ilustrasi di "Work with me" (pensil) dan "Hire me" (kertas) bergerak saat disentuh kursor atau fokus keyboard. Di HP main sekali saat tombol muncul dan sekali saat ditekan.
 - Reduced motion: tanpa cairan, pergantian sisi tanpa sapuan, meja kerja langsung berganti.
 - Bentuk cair hanya dipakai di hero dan saat pindah sisi.
-- **Jejak kursor (revisi Adriel, 2 Januari):** simulasi cairan sungguhan, kuasnya kecil (55-75px di laptop, 45-55px di HP). Tidak ada bentuk yang menetap dan tidak kembali ke tengah: cairan menghilang saat kursor berhenti atau masuk ke tombol. Kalau pengunjung diam, tiap 4-6,5 detik cairan muncul di tempat acak lalu menyebar ke beberapa arah.
+- **Jejak kursor (revisi Adriel, 2 Januari):** simulasi cairan sungguhan, kuasnya kecil (55-75px di laptop, 45-55px di HP). Tidak ada bentuk yang menetap dan tidak kembali ke tengah: cairan menghilang saat kursor berhenti atau masuk ke tombol. Kalau pengunjung diam 2 detik, cairan meliuk sendiri kiri-kanan selebar hero selama 2,5 detik, jeda 1,5 detik, lalu meliuk balik ke atas, terus berulang (ritme landonorris.com, dengan variasi acak).
 - **Header (revisi Adriel, 2 Januari):** nama di ujung kiri, bahasa dan tombol meja di ujung kanan. Tombol meja 110×40 tanpa tulisan Formal/Fun.
 - **Kedalaman (revisi kedua 2 Januari, hasil riset web Lando):** kedua potret jadi satu permukaan timbul yang kaku (`hero-depth.webp`), miring tipis dan pelan ke arah kursor. Cahaya diam: terang gelapnya sudah ada di foto. Bayangan di dinding tipis (`hero-shadow.webp`). Latar di dalam cairan 65% mengikuti warna sisi yang sedang dibuka. Mati di reduced motion.
 - **Wajah (keputusan Adriel, 2 Januari):** satu wajah foto untuk kedua sisi. Foto jaket merah final dari Adriel sudah dipasang; kepalanya memakai piksel yang sama dengan foto jas, merah jaketnya didekatkan ke merah desain.
@@ -306,9 +306,22 @@ src/
 **Selesai jika:** jalan di laptop dan HP asli, `npm test` dan `npm run build` lolos, dan Adriel sudah melihat serta menyetujuinya.
 
 ### Tahap 2: sisi fun (sedang dikerjakan)
-- [ ] Tentang, Perjalanan, Proyek, Keahlian, Kontak sesuai tabel di bagian 4, dalam dua bahasa.
-- [ ] Zoom stiker memakai gambar 2D besar.
-- [ ] Galeri melengkung di Perjalanan. Di HP tetap bisa digeser dengan jari, dan saat reduced motion jadi galeri datar.
+- [x] Tentang, Perjalanan, Proyek, Keahlian, Kontak sesuai tabel di bagian 4, dalam dua bahasa.
+- [x] Zoom stiker memakai gambar 2D besar.
+- [x] Galeri melengkung di Perjalanan. Di HP tetap bisa digeser dengan jari, dan saat reduced motion jadi galeri datar.
+
+- [ ] Adriel mengoreksi teks Indonesia di `src/data/fun.ts`, `story.ts`, dan `projects.ts`.
+- [ ] Foto kegiatan belum punya tempat di alur baru. Usul: di samping cerita stiker (`src/data/story.ts`).
+- [ ] Dicoba di HP asli dan disetujui Adriel.
+
+**Perubahan arah (2 Januari 2027, permintaan Adriel):** sisi fun jadi clean dan minimalis, dan semua perpindahan mengikuti scroll sebagai satu adegan. Ini mengganti susunan Tahap 2 di atas.
+
+- [x] Scroll dihaluskan (Lenis). Hero mengecil sekali jadi bingkai dan tidak membesar lagi, satu kalimat raksasa "Build the system." di belakangnya, lalu paraf lama (oranye, tanpa garis tepi) tergambar (`src/stage/`).
+- [x] Badge bordir sudah ada di jaket sejak hero. Foto di dalam bingkai zoom ke tiap stiker, ceritanya di samping (`src/data/story.ts`). Ini mengganti Tentang dan Perjalanan.
+- [x] Adriel mencoba dan menyetujui dua poin di atas.
+- [x] Proyek bergeser ke samping mengikuti scroll, dengan bingkai foto sebagai kartu pertama.
+- [x] Cara kerja muncul baris demi baris, lalu Kontak terbuka dari bawah.
+- [x] Hapus yang tidak dipakai lagi: `AboutFun`, `JourneyFun`, `ribbon`, `ScrollStage`, mainan kecil proyek.
 
 **Selesai jika:** klien bisa sampai ke form dari bagian mana pun dengan satu klik, dan form terkirim.
 

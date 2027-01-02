@@ -1,15 +1,20 @@
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
+import { useMotionValue } from 'framer-motion'
 import { About } from './components/About'
 import { Contact } from './components/Contact'
 import { LiquidHero } from './components/LiquidHero'
-import { heroOnScreen, Nav } from './components/Nav'
+import { heroAtRest, Nav } from './components/Nav'
 import { Projects } from './components/Projects'
 import { ScrollProgress } from './components/ScrollProgress'
 import { SideSweep } from './components/SideSweep'
 import { ui } from './data/ui'
 import { useLanguage } from './hooks/useLanguage'
 import { useSide } from './hooks/useSide'
+import { useSmoothScroll } from './hooks/useSmoothScroll'
+import { HeroStage } from './stage/HeroStage'
 import type { Side } from './types'
+
+const FunSide = lazy(() => import('./sides/fun/FunSide'))
 
 type Point = { x: number; y: number }
 
@@ -20,11 +25,13 @@ export default function App() {
   const [sweep, setSweep] = useState<{ to: Side; origin: Point } | null>(null)
   // A ref, not the state: two clicks can land before React re-renders
   const sweeping = useRef(false)
+  const settle = useMotionValue(0)
+  useSmoothScroll()
 
   function changeSide(to: Side, from: Point) {
     if (sweeping.current) return
     // The hero sweeps itself while it can be seen; otherwise a full-screen sweep covers the change
-    if (to === side || heroOnScreen()) {
+    if (to === side || heroAtRest()) {
       setOrigin(from)
       setSide(to)
       return
@@ -45,19 +52,29 @@ export default function App() {
       <ScrollProgress />
       <Nav side={side} lang={lang} onLanguage={setLang} onSwitch={changeSide} />
       <main id="main">
-        <LiquidHero
-          side={side}
-          chosen={chosen}
-          lang={lang}
-          origin={origin}
-          onChoose={changeSide}
-        />
-        {/* Written in English until the next stage translates it */}
-        <div lang="en">
-          <Projects />
-          <About />
-          <Contact />
-        </div>
+        <HeroStage on={side === 'fun'} lang={lang} settle={settle}>
+          <LiquidHero
+            side={side}
+            chosen={chosen}
+            lang={lang}
+            origin={origin}
+            onChoose={changeSide}
+            settle={settle}
+          />
+        </HeroStage>
+        {side === 'fun' ? (
+          // The tall placeholder keeps the page from jumping to the top while the side loads
+          <Suspense fallback={<div className="min-h-[400vh]" />}>
+            <FunSide lang={lang} />
+          </Suspense>
+        ) : (
+          // Written in English until the next stage translates it
+          <div lang="en">
+            <Projects />
+            <About />
+            <Contact />
+          </div>
+        )}
       </main>
       {sweep && (
         <SideSweep

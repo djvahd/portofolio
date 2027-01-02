@@ -39,4 +39,27 @@ describe('Nav', () => {
     expect(header?.className).toContain('backdrop-blur')
     expect(header?.className).toContain('border-line')
   })
+
+  it('goes away on the way down and comes back on the way up or for the mouse', () => {
+    const { container } = render(<Nav {...props} />)
+    const away = () => container.querySelector('header')!.classList.contains('-translate-y-full')
+    const scroll = (y: number) =>
+      act(() => {
+        Object.assign(window, { scrollY: y })
+        window.dispatchEvent(new Event('scroll'))
+      })
+    scroll(600)
+    expect(away()).toBe(true)
+    scroll(580) // a small wobble is not a wish to go back
+    expect(away()).toBe(true)
+    scroll(540)
+    expect(away()).toBe(false)
+    scroll(700)
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event('pointermove'), { pointerType: 'mouse', clientY: 5 }))
+    })
+    expect(away()).toBe(false)
+    scroll(0)
+    expect(away()).toBe(false)
+  })
 })

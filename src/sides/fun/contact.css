@@ -1,0 +1,118 @@
+.contact {
+  background: #f7f7fa;
+}
+/* Opens from a narrow sheet to the full window; clipped, so nothing inside is laid out again */
+.contact-sheet {
+  --side: calc((1 - var(--p, 1)) * 16%);
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--accent);
+  color: var(--on-accent);
+  clip-path: inset(0 var(--side) 0 var(--side) round calc((1 - var(--p, 1)) * 40px));
+}
+.contact :focus-visible {
+  outline-color: var(--on-accent);
+}
+.contact .contact-card :focus-visible {
+  outline-color: var(--ink);
+}
+.contact-grid {
+  display: grid;
+  grid-template-areas: 'head' 'card' 'details';
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  padding: 104px 20px 40px;
+  /* the narrow sheet would cut the words off: they come once it is wide enough */
+  opacity: clamp(0.002, (var(--p, 1) - 0.55) * 3.5, 1);
+  will-change: opacity;
+}
+.contact-head {
+  grid-area: head;
+}
+.contact-head h2 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(3.25rem, 8vw, 8.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.contact-head p {
+  margin-top: 24px;
+  font-size: clamp(1.0625rem, 1.4vw, 1.375rem);
+}
+.contact-card {
+  grid-area: card;
+  padding: 28px 22px;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+}
+.contact-card input,
+.contact-card select,
+.contact-card textarea {
+  min-height: 48px;
+  border: 1px solid #8b8794;
+  border-radius: 8px;
+  background: #fff;
+}
+/* Grows with the text; drawing the browser's own resize handle cost a 200 ms stutter */
+.contact-card textarea {
+  resize: none;
+  field-sizing: content;
+  min-height: 124px;
+  max-height: 320px;
+}
+.contact-details {
+  grid-area: details;
+  align-self: end;
+  display: grid;
+  gap: 14px;
+}
+.contact-details span {
+  display: block;
+}
+.contact-details ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.contact-details a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.contact-details .contact-email {
+  font-size: clamp(1.05rem, 1.7vw, 1.6rem);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 900px) {
+  .contact-grid {
+    grid-template-areas: 'head card' 'details card';
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 5vw;
+    min-height: 100vh;
+    min-height: 100svh;
+    align-items: start;
+    padding: 120px max(5vw, calc((100vw - 1480px) / 2)) 56px;
+  }
+  .contact-card {
+    align-self: center;
+    padding: 36px;
+  }
+}
+
+.contact-pill {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 40;
+}

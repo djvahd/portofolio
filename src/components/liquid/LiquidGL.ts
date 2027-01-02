@@ -92,7 +92,7 @@ export class LiquidGL {
     return this.mask.alive
   }
 
-  render(frame: Frame, dt: number, layout: Layout) {
+  render(frame: Frame, dt: number, layout: Layout, settle = 0) {
     if (!this.words) return
     // What is left of the liquid would show the side just left behind
     if (this.base && this.base !== frame.base) this.mask.clear()
@@ -117,6 +117,7 @@ export class LiquidGL {
     gl.uniform3f(p.loc('uGroundFormal'), ...rgb(LOOKS.formal.ground))
     gl.uniform3f(p.loc('uGroundFun'), ...rgb(LOOKS.fun.ground))
     gl.uniform2f(p.loc('uLook'), frame.look.x, frame.look.y)
+    gl.uniform1f(p.loc('uSettle'), settle)
     gl.uniform1f(p.loc('uBase'), frame.base === 'fun' ? 1 : 0)
     // Only the fixed drop of reduced motion is a shape; all other liquid is in the mask
     const { x, y, r } = frame.blob

@@ -88,7 +88,9 @@ export function HeroButtons({ side, chosen, lang, onChoose }: Props) {
 
   return (
     // wraps rather than overlaps when two long labels meet on a very narrow screen
-    <div className="pointer-events-none absolute inset-x-4 bottom-5 z-[2] flex flex-wrap-reverse items-end justify-between gap-2 sm:inset-x-7 sm:bottom-7 [&>*]:pointer-events-auto">
+    <div
+      style={{ opacity: 'calc(1 - var(--settle, 0))' }}
+      className="pointer-events-none absolute inset-x-4 bottom-5 z-[2] flex flex-wrap-reverse items-end justify-between gap-2 sm:inset-x-7 sm:bottom-7 [&>*]:pointer-events-auto">
       {button('formal')}
       {button('fun')}
     </div>

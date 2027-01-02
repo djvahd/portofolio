@@ -185,6 +185,7 @@ uniform sampler2D uImgFormal, uImgFun, uRelief, uShadow, uWordFormal, uWordFun;
 uniform vec4 uPortrait, uRectFormal, uRectFun;  // x, y, w, h in CSS px
 uniform vec3 uGroundFormal, uGroundFun;
 uniform vec2 uLook;
+uniform float uSettle;        // 1: level and bare, pixel for pixel the plain picture
 uniform float uBase;          // the side that shows: 0 formal, 1 fun
 uniform vec4 uBlob;           // fixed drop: x, y, radius (0: none), unused
 uniform vec4 uSweep[3];       // x, y, radius, target (0 or 1); unused: target < 0
@@ -215,7 +216,7 @@ float liquidMask(vec2 p) {
       texture2D(uTrail, uv + vec2(t.x, 0.0)).r - texture2D(uTrail, uv - vec2(t.x, 0.0)).r,
       texture2D(uTrail, uv + vec2(0.0, t.y)).r - texture2D(uTrail, uv - vec2(0.0, t.y)).r
     ) / (2.0 * t * uRes);
-    m = clamp((smoothRead(uv) - 0.5) / max(length(slope) * SOFT, 0.004) + 0.5, 0.0, 1.0);
+    m = clamp((smoothRead(uv) - 0.5 - 0.7 * uSettle) / max(length(slope) * SOFT, 0.004) + 0.5, 0.0, 1.0);
   }
   if (uBlob.z > 0.0) {
     vec2 d = p - uBlob.xy;
@@ -247,10 +248,11 @@ vec2 tilt(vec2 p) {
 vec3 layer(vec2 p, vec2 uv, vec3 ground, sampler2D word, vec4 wr, sampler2D img, vec2 side) {
   // the word is on the wall behind: it moves a little against the portrait
   vec4 w = inRect(word, (p + uLook * vec2(8.0, 4.0) - wr.xy) / wr.zw);
-  vec3 col = w.rgb + ground * (1.0 - w.a);
   // a faint shadow on that wall; the texture has a 64 px margin around 512 x 648
   vec2 s = (p - uPortrait.xy) / uPortrait.zw - vec2(0.022, 0.03) + uLook * vec2(0.01, 0.005);
-  float shade = dot(texture2D(uShadow, (s * vec2(512.0, 648.0) + 64.0) / vec2(640.0, 776.0)).rg, side);
+  w *= 1.0 - uSettle;
+  float shade = (1.0 - uSettle) * dot(texture2D(uShadow, (s * vec2(512.0, 648.0) + 64.0) / vec2(640.0, 776.0)).rg, side);
+  vec3 col = w.rgb + ground * (1.0 - w.a);
   col *= 1.0 - shade * vec3(0.2, 0.2, 0.16);
   vec4 c = inRect(img, uv);
   return c.rgb + col * (1.0 - c.a);
