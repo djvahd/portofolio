@@ -1,20 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { motionValue } from 'framer-motion'
 import { cardText, cvText } from '../data/formal'
 import { profile } from '../data/profile'
 import { projects } from '../data/projects'
+import { createSignal } from '../signal'
 import { mockMatchMedia } from '../test/matchMedia'
 import { HeroStage } from './HeroStage'
 
-// framer-motion reads the preference once per file; this lets each test set it
-vi.mock('framer-motion', async (original) => ({
-  ...(await original<typeof import('framer-motion')>()),
-  useReducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-}))
-
 const show = (on: boolean, lang: 'en' | 'id' = 'en') =>
   render(
-    <HeroStage on={on} lang={lang} settle={motionValue(0)}>
+    <HeroStage on={on} lang={lang} settle={createSignal(0)}>
       <p>the hero</p>
     </HeroStage>,
   )

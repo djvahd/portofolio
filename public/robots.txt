@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://adriel-portofolio.pages.dev/sitemap.xml
+Sitemap: https://adrielharjanto.is-a.dev/sitemap.xml

@@ -1,0 +1,7 @@
+# Names in /assets change with their content, so they can be kept for good
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The hero asks for the same pictures more than once: a day without asking the server again
+/images/*
+  Cache-Control: public, max-age=86400

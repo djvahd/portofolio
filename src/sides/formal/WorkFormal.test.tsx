@@ -4,11 +4,6 @@ import { projects } from '../../data/projects'
 import { mockMatchMedia } from '../../test/matchMedia'
 import { WorkFormal } from './WorkFormal'
 
-// framer-motion reads the preference once per file; this lets each test set it
-vi.mock('framer-motion', () => ({
-  useReducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-}))
-
 const row = (title: string) => screen.getByRole('button', { name: title })
 
 beforeEach(() => mockMatchMedia(() => false))

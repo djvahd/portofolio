@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type FocusEvent, type ReactNode } from 'react'
-import { useReducedMotion, type MotionValue } from 'framer-motion'
 import { MOVING_LINE, story } from '../data/story'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import type { Signal } from '../signal'
 import type { Lang } from '../types'
 import { END, frameOf, isStacked, poseAt, SPOTS, UNIT } from './pose'
 import { CardScene } from './CardScene'
@@ -20,14 +21,20 @@ interface Props {
   on: boolean
   lang: Lang
   /** Tells the live hero how far to level out before the still portrait takes its place */
-  settle: MotionValue<number>
+  settle: Signal
   children: ReactNode
 }
 
 function Portrait({ alt }: { alt: string }) {
   return (
     <>
-      <img src="/images/hero-fun.webp" alt={alt} width={1024} height={1296} />
+      <img
+        src="/images/hero-fun.webp"
+        alt={alt}
+        width={1024}
+        height={1296}
+        {...{ fetchpriority: 'low' }} // the hero itself comes first
+      />
       {SPOTS.map((s) => (
         // Embroidered, lit and folded to match the jacket at exactly this place and size
         <img
@@ -37,6 +44,7 @@ function Portrait({ alt }: { alt: string }) {
           alt=""
           width={614}
           height={614}
+          {...{ fetchpriority: 'low' }}
           style={{ left: `${s.u * 100}%`, top: `${s.v * 100}%` }}
         />
       ))}

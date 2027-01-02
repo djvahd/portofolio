@@ -21,10 +21,12 @@ interface Props {
   pictures: Picture[]
   /** The slug each screen is showing */
   shown: Record<Device, string | undefined>
+  /** Whether the pictures may be fetched yet */
+  load: boolean
 }
 
 /** The desk of the formal side, drawn flat. Decoration only: the list carries the content. */
-export const Desk = forwardRef<SVGSVGElement, Props>(function Desk({ pictures, shown }, ref) {
+export const Desk = forwardRef<SVGSVGElement, Props>(function Desk({ pictures, shown, load }, ref) {
   const screen = (device: Device) =>
     pictures
       .filter((p) => p.device === device)
@@ -34,7 +36,7 @@ export const Desk = forwardRef<SVGSVGElement, Props>(function Desk({ pictures, s
           <image
             key={p.slug}
             className={shown[device] === p.slug ? 'on' : undefined}
-            href={p.image}
+            href={load ? p.image : undefined}
             x={x}
             y={y}
             width={width}

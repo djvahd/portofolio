@@ -6,41 +6,25 @@
     <title>Jovanic Adriel Harjanto | Full-Stack Developer &amp; Designer</title>
     <meta
       name="description"
-      content="Portfolio of Jovanic Adriel Harjanto: computer science student, full-stack developer, and designer who builds products and leads the teams behind them."
+      content="Jovanic Adriel Harjanto builds websites for small businesses and studies computer science at Universitas Padjadjaran. See the work, download the CV, or start a project."
     />
-    <!-- Update these URLs when the site moves to its own domain -->
-    <link rel="canonical" href="https://adriel-portofolio.pages.dev/" />
+    <!-- Both sides and both languages are one page: search engines get a single address -->
+    <link rel="canonical" href="https://adrielharjanto.is-a.dev/" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://adriel-portofolio.pages.dev/" />
+    <meta property="og:url" content="https://adrielharjanto.is-a.dev/" />
     <meta property="og:title" content="Jovanic Adriel Harjanto | Full-Stack Developer &amp; Designer" />
     <meta
       property="og:description"
-      content="Portfolio of Jovanic Adriel Harjanto: computer science student, full-stack developer, and designer who builds products and leads the teams behind them."
+      content="Jovanic Adriel Harjanto builds websites for small businesses and studies computer science at Universitas Padjadjaran. See the work, download the CV, or start a project."
     />
-    <meta property="og:image" content="https://adriel-portofolio.pages.dev/og-image.jpg" />
+    <meta property="og:image" content="https://adrielharjanto.is-a.dev/og-image.jpg?v=2" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Adriel, developer and designer."
+      content="One portrait of Adriel, half in a black suit beside the word Developer, half in a red jacket beside the word Designer."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <!-- The hero portrait is the largest thing on screen: fetch it before the JS bundle asks for it -->
-    <link rel="preload" as="image" href="/images/hero-formal.webp" type="image/webp" fetchpriority="high" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
     <script>
       // Side and language are set before the first paint, so nothing flashes
       (function () {
@@ -57,11 +41,121 @@
           lang = /^id/i.test(navigator.language) ? 'id' : 'en';
         }
         root.lang = lang;
+        // The hero portrait is the largest thing on screen: fetch it before anything asks for it
+        var picture = document.createElement('link');
+        picture.rel = 'preload';
+        picture.as = 'image';
+        picture.href = root.dataset.side === 'fun' ? '/images/hero-fun-badges.webp' : '/images/hero-formal.webp';
+        picture.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(picture);
       })();
     </script>
+    <style>
+      /* The hero before the JavaScript: same place and size as layoutHero() in liquid/math.ts */
+      .first {
+        position: relative;
+        height: 100vh;
+        height: 100svh;
+        min-height: 560px;
+        overflow: hidden;
+        background: #e4e3e8;
+      }
+      [data-side='fun'] .first {
+        background: #c3c9ec;
+      }
+      .first img {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        height: 88%;
+        max-width: none;
+        transform: translateX(-50%);
+      }
+      @media (max-width: 639.98px) {
+        .first img {
+          height: min(88%, 100% - 130px, 174.66vw);
+        }
+      }
+      /* The signature writes itself; src/splash.ts lifts the cover after five seconds */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        background: #e4e3e8;
+      }
+      /* Nothing scrolls by unseen underneath */
+      html:has(#splash) {
+        overflow: hidden;
+      }
+      [data-side='fun'] #splash {
+        background: #c3c9ec;
+      }
+      #splash svg {
+        width: min(46vw, 300px);
+        overflow: visible;
+        fill: none;
+        stroke: #a81c2a;
+        stroke-width: 26;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #splash path {
+        stroke-dasharray: 1 2;
+        stroke-dashoffset: 1.01;
+        animation: sign 3.9s 0.1s cubic-bezier(0.3, 0.35, 0.4, 1) forwards;
+      }
+      @keyframes sign {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash {
+          display: none;
+        }
+        html:has(#splash) {
+          overflow: auto;
+        }
+      }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="splash" aria-hidden="true" data-lenis-prevent>
+      <svg viewBox="0 0 1180 775"><path pathLength="1" d="M20 625C150 650 330 610 560 520C760 440 930 330 1040 215C1090 150 1060 90 990 100C900 112 790 190 700 280L880 8M880 8L395 760M395 760L520 725C640 690 800 640 920 560C960 530 1000 520 1030 540C1060 560 1000 600 960 610L1160 505" /></svg>
+    </div>
+    <noscript><style>#splash { display: none; } html { overflow: auto !important; }</style></noscript>
+    <script>
+      // Whatever goes wrong, the page is never left covered
+      setTimeout(function () {
+        var splash = document.getElementById('splash');
+        if (splash) splash.remove();
+      }, 9000);
+    </script>
+    <div id="root">
+      <div class="first"><img id="first" alt="" width="1024" height="1296" style="width: auto" /></div>
+    </div>
+    <script>
+      document.getElementById('first').src =
+        document.documentElement.dataset.side === 'fun'
+          ? '/images/hero-fun-badges.webp'
+          : '/images/hero-formal.webp';
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

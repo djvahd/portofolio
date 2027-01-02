@@ -34,7 +34,7 @@ export const story: { title: Text; portraitAlt: Text; chapters: Record<StickerId
         },
         {
           name: same('Harmoni Clothing'),
-          detail: { en: 'Built, launched, looked after', id: 'Dibuat, diluncurkan, dirawat' },
+          detail: { en: 'Online store, in its demo stage', id: 'Toko online, masih tahap demo' },
         },
       ],
     },

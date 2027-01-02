@@ -1,14 +1,13 @@
-import { lazy, Suspense, useRef, useState } from 'react'
-import { useMotionValue } from 'framer-motion'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { LiquidHero } from './components/LiquidHero'
 import { heroAtRest, Nav } from './components/Nav'
 import { ScrollProgress } from './components/ScrollProgress'
-import { SideSweep } from './components/SideSweep'
 import { ui } from './data/ui'
 import { useLanguage } from './hooks/useLanguage'
 import { usePlaceKeeper } from './hooks/usePlaceKeeper'
 import { useSide } from './hooks/useSide'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
+import { createSignal } from './signal'
 import { HeroStage } from './stage/HeroStage'
 import type { Side } from './types'
 
@@ -16,6 +15,8 @@ const load = {
   fun: () => import('./sides/fun/FunSide'),
   formal: () => import('./sides/formal/FormalSide'),
 }
+const loadSweep = () => import('./components/SideSweep').then((m) => ({ default: m.SideSweep }))
+const SideSweep = lazy(loadSweep)
 const Below = { fun: lazy(load.fun), formal: lazy(load.formal) }
 
 type Point = { x: number; y: number }
@@ -27,10 +28,16 @@ export default function App() {
   const [sweep, setSweep] = useState<{ to: Side; origin: Point } | null>(null)
   // A ref, not the state: two clicks can land before React re-renders
   const sweeping = useRef(false)
-  const settle = useMotionValue(0)
+  const [settle] = useState(() => createSignal(0))
   const rememberPlace = usePlaceKeeper(side)
   const Rest = Below[side]
   useSmoothScroll()
+
+  // Fetched once the page is quiet, so the first switch does not wait for it
+  useEffect(() => {
+    const timer = setTimeout(() => loadSweep().catch(() => {}), 4000)
+    return () => clearTimeout(timer)
+  }, [])
 
   function changeSide(to: Side, from: Point) {
     if (sweeping.current) return
@@ -43,7 +50,15 @@ export default function App() {
     sweeping.current = true
     load[to]().catch(() => {}) // ready by the time the circle covers the page
     setOrigin(null)
-    setSweep({ to, origin: from })
+    loadSweep().then(
+      () => setSweep({ to, origin: from }),
+      () => {
+        // Offline, say: change without the circle
+        sweeping.current = false
+        rememberPlace()
+        setSide(to)
+      },
+    )
   }
 
   return (
@@ -73,18 +88,20 @@ export default function App() {
         </Suspense>
       </main>
       {sweep && (
-        <SideSweep
-          to={sweep.to}
-          origin={sweep.origin}
-          onCover={() => {
-            rememberPlace()
-            setSide(sweep.to)
-          }}
-          onDone={() => {
-            sweeping.current = false
-            setSweep(null)
-          }}
-        />
+        <Suspense fallback={null}>
+          <SideSweep
+            to={sweep.to}
+            origin={sweep.origin}
+            onCover={() => {
+              rememberPlace()
+              setSide(sweep.to)
+            }}
+            onDone={() => {
+              sweeping.current = false
+              setSweep(null)
+            }}
+          />
+        </Suspense>
       )}
     </>
   )

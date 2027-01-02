@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
 import { deskText, type Device } from '../../data/formal'
 import { categories, projects, type Category } from '../../data/projects'
+import { useReducedMotion } from '../../hooks/useReducedMotion'
 import type { Lang } from '../../types'
 import { Desk } from './Desk'
 import './work.css'
@@ -43,6 +43,27 @@ export function WorkFormal({ lang }: { lang: Lang }) {
   const still = useReducedMotion()
   // -1 before the first project, list.length after the last
   const [active, setActive] = useState(-1)
+  const [near, setNear] = useState(false)
+
+  // The pictures are fetched a few screens ahead, not while the hero is still loading
+  useEffect(() => {
+    const seen = new IntersectionObserver(
+      (entries) => entries.some((e) => e.isIntersecting) && setNear(true),
+      { rootMargin: '250% 0px' },
+    )
+    seen.observe(section.current!)
+    return () => seen.disconnect()
+  }, [])
+
+  // Decoded before the camera reaches them, or the first look at a screen stutters
+  useEffect(() => {
+    if (!near) return
+    for (const p of pictures) {
+      const image = new Image()
+      image.src = p.image
+      image.decode?.().catch(() => {})
+    }
+  }, [near])
 
   useEffect(() => {
     if (still) return
@@ -79,12 +100,6 @@ export function WorkFormal({ lang }: { lang: Lang }) {
       if (!frame) frame = requestAnimationFrame(tick)
     }
 
-    // Decoded before the camera reaches them, or the first look at a screen stutters
-    for (const p of pictures) {
-      const image = new Image()
-      image.src = p.image
-      image.decode?.().catch(() => {})
-    }
     wake()
     window.addEventListener('scroll', wake, { passive: true })
     window.addEventListener('resize', wake)
@@ -118,7 +133,7 @@ export function WorkFormal({ lang }: { lang: Lang }) {
     <section ref={section} id="work" aria-labelledby="work-title" className={still ? 'work still' : 'work'}>
       <div className="work-pin">
         <div className="work-desk">
-          <Desk ref={svg} pictures={pictures} shown={shown} />
+          <Desk ref={svg} pictures={pictures} shown={shown} load={near} />
         </div>
         <div className="work-list">
           <h2 id="work-title">{deskText.title[lang]}</h2>
@@ -160,7 +175,7 @@ export function WorkFormal({ lang }: { lang: Lang }) {
                               </a>
                             )
                           )}
-                          {p.slug.startsWith('demo-') && p.note && <span>{p.note[lang]}</span>}
+                          {(p.slug.startsWith('demo-') || p.slug === 'harmoni-clothing') && p.note && <span>{p.note[lang]}</span>}
                         </p>
                       </div>
                     </div>

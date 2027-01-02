@@ -74,8 +74,8 @@ export const projects: Project[] = [
     image: '/images/projects/harmoni-clothing.webp',
     liveUrl: 'https://harmoniclothing.com/',
     note: {
-      en: 'Site in Indonesian',
-      id: 'Situs berbahasa Indonesia',
+      en: 'Demo stage, site in Indonesian',
+      id: 'Tahap demo, situs berbahasa Indonesia',
     },
     caseStudy: {
       problem: {

@@ -280,6 +280,9 @@ function halfFloat(gl: GL): Format | null {
   return { internal: gl.RGBA, type: half.HALF_FLOAT_OES }
 }
 
+/** Every shader of the simulation, to compile ahead */
+export const FLUID = [ADVECT_VELOCITY, CURL, VORTICITY, DIVERGENCE, PRESSURE, GRADIENT, ADVECT_DYE]
+
 export function createMask(gl: GL): Fluid | Trail {
   const format = halfFloat(gl)
   if (format) {

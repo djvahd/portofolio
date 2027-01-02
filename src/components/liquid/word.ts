@@ -14,6 +14,15 @@ export const LOOKS = {
 export const fontOf = (side: Side, size: number) =>
   `${LOOKS[side].stretch} ${LOOKS[side].weight} ${size}px ${FONT}`
 
+/** Changes when the web font replaces the fallback. */
+export function wordWidth(side: Side, word: string) {
+  if (typeof CanvasRenderingContext2D === 'undefined') return 0 // tests
+  const ctx = document.createElement('canvas').getContext('2d')
+  if (!ctx) return 0
+  ctx.font = fontOf(side, 100)
+  return ctx.measureText(word).width
+}
+
 /** Shrinks a word that would not fit the screen (a wider fallback font, for one). */
 export function fitWords(layout: Layout, words: Record<Side, string>): Layout {
   if (typeof CanvasRenderingContext2D === 'undefined') return layout // tests

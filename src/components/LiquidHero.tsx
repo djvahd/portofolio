@@ -1,14 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import type { MotionValue } from 'framer-motion'
 import { profile } from '../data/profile'
 import { ui } from '../data/ui'
 import { blobPath } from '../hooks/useSmoothMouse'
+import { prefersReducedMotion } from '../hooks/useReducedMotion'
+import type { Signal } from '../signal'
 import type { Lang, Side } from '../types'
 import { HeroButtons } from './liquid/HeroButtons'
-import { LiquidGL, type Assets } from './liquid/LiquidGL'
+import { LiquidGL, prepareGL, type Assets, type Picture } from './liquid/LiquidGL'
 import { layoutHero, type Layout } from './liquid/math'
 import { HeroMotion, type Frame } from './liquid/motion'
-import { FONT, LINE, LOOKS, fitWords, fontOf } from './liquid/word'
+import { FONT, LINE, LOOKS, fitWords, fontOf, wordWidth } from './liquid/word'
 
 const WORDS: Record<Side, string> = { formal: profile.roles.base, fun: profile.roles.reveal }
 // The same badges as in src/stage: change them there and here together
@@ -21,8 +22,6 @@ const FONT_WAIT = 1500 // ms; after this the canvas starts with whatever font th
 
 const MAX_PIXELS = 2.5e6 // on the hero canvas
 
-const prefers = (query: string) => window.matchMedia?.(query).matches ?? false
-
 function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image()
@@ -32,11 +31,22 @@ function loadImage(src: string) {
   })
 }
 
+/** Unpacked in the background: the upload would otherwise do it on the main thread in one go. */
+async function loadPicture(src: string): Promise<Picture> {
+  try {
+    // The page already has the file, so this reads it from the browser's cache
+    const file = await (await fetch(src, { cache: 'force-cache' })).blob()
+    return await createImageBitmap(file, { premultiplyAlpha: 'premultiply' })
+  } catch {
+    return loadImage(src)
+  }
+}
+
 async function loadAssets(): Promise<Assets> {
   const map = (name: string) => loadImage(`/images/hero-${name}.webp`).catch(() => null)
   const [formal, fun, relief, shadow] = await Promise.all([
-    loadImage('/images/hero-formal.webp'),
-    loadImage(PICTURES.fun),
+    loadPicture(PICTURES.formal),
+    loadPicture(PICTURES.fun),
     map('depth'),
     map('shadow'),
   ])
@@ -65,7 +75,7 @@ interface Props {
   origin: { x: number; y: number } | null
   onChoose: (side: Side, origin: { x: number; y: number }) => void
   /** 0 to 1: how far the hero has come to rest as a plain picture. At 1 something else shows it */
-  settle?: MotionValue<number>
+  settle?: Signal
 }
 
 export function LiquidHero({ side, chosen, lang, origin, onChoose, settle }: Props) {
@@ -76,7 +86,7 @@ export function LiquidHero({ side, chosen, lang, origin, onChoose, settle }: Pro
   const wakeRef = useRef(() => {})
   const [layout, setLayout] = useState<Layout | null>(null)
   const [glReady, setGlReady] = useState(false)
-  const reduced = prefers('(prefers-reduced-motion: reduce)')
+  const reduced = prefersReducedMotion()
 
   // Layout effect: the first paint already has the right side in the right place
   useLayoutEffect(() => {
@@ -124,16 +134,22 @@ export function LiquidHero({ side, chosen, lang, origin, onChoose, settle }: Pro
       schedule()
     }
     const schedule = () => {
-      if (!raf && alive && visible && (settle?.get() ?? 0) < 1 && !document.hidden) raf = requestAnimationFrame(draw)
+      if (!raf && alive && visible && (settle?.get() ?? 0) < 1 && !document.hidden)
+        raf = requestAnimationFrame(draw)
     }
     wakeRef.current = () => {
       still = ''
       schedule()
     }
 
+    let measured = ''
     const resize = () => {
       const w = el.clientWidth || window.innerWidth
       const h = el.clientHeight || window.innerHeight
+      // Called for every font that arrives: only go on when something really changed size
+      const size = [w, h, dpr(w, h), !!gl, ...SIDES.map((s) => wordWidth(s, WORDS[s]))].join()
+      if (size === measured) return
+      measured = size
       current = fitWords(layoutHero(w, h), WORDS)
       motion.resize(current)
       setLayout(current)
@@ -157,9 +173,15 @@ export function LiquidHero({ side, chosen, lang, origin, onChoose, settle }: Pro
     const startGL = async () => {
       if (typeof WebGLRenderingContext === 'undefined') return
       const timeout = new Promise((done) => setTimeout(done, FONT_WAIT))
-      const [assets] = await Promise.all([loadAssets(), Promise.race([fonts, timeout])])
-      if (!alive) return
-      canvas = document.createElement('canvas')
+      const started = document.createElement('canvas')
+      const [assets] = await Promise.all([
+        loadAssets(),
+        prepareGL(started),
+        Promise.race([fonts, timeout]),
+      ])
+      if (!alive)
+        return started.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext()
+      canvas = started
       canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
       canvas.addEventListener('webglcontextlost', toFallback)
       gl = new LiquidGL(canvas, assets)
@@ -214,7 +236,7 @@ export function LiquidHero({ side, chosen, lang, origin, onChoose, settle }: Pro
     })
     seen.observe(el)
     startGL().catch(toFallback)
-    const unsettle = settle?.on('change', () => wakeRef.current())
+    const unsettle = settle?.onChange(() => wakeRef.current())
 
     return () => {
       alive = false
@@ -315,7 +337,9 @@ export function LiquidHero({ side, chosen, lang, origin, onChoose, settle }: Pro
                   <img
                     src={PICTURES[s]}
                     alt=""
-                    {...(s === shown ? { fetchpriority: 'high' } : {})}
+                    // Shown at once: index.html has already painted this very picture here
+                    decoding={s === shown ? 'sync' : 'async'}
+                    {...{ fetchpriority: s === shown ? 'high' : 'low' }}
                     style={{
                       position: 'absolute',
                       left: p.x,

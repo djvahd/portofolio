@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import App from './App'
 import { mockMatchMedia } from './test/matchMedia'
 
@@ -25,11 +25,11 @@ it('offers a skip link in the chosen language', () => {
   expect(screen.getByRole('link', { name: 'Langsung ke isi' })).toHaveAttribute('href', '#work')
 })
 
-it('switches the whole page to the other side', () => {
+it('switches the whole page to the other side', async () => {
   render(<App />)
   expect(document.documentElement.dataset.side).toBe('formal')
   fireEvent.click(screen.getByRole('switch'))
-  expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true')
+  await waitFor(() => expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true'))
   expect(document.documentElement.dataset.side).toBe('fun')
   expect(window.location.search).toBe('?sisi=fun')
 })

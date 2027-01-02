@@ -1,6 +1,6 @@
 import type { Side } from '../../types'
-import { Program, createTexture, type GL } from './gl'
-import { createMask } from './mask'
+import { Program, createTexture, prepare, type GL } from './gl'
+import { FLUID, createMask } from './mask'
 import type { Layout, Rect } from './math'
 import type { Frame } from './motion'
 import { SCENE } from './shaders'
@@ -8,8 +8,10 @@ import { LOOKS, drawWord } from './word'
 
 /** The WebGL side of the hero, free of React. Any failure throws, and the HTML stays. */
 
+export type Picture = HTMLImageElement | ImageBitmap
+
 export interface Assets {
-  portrait: Record<Side, HTMLImageElement>
+  portrait: Record<Side, Picture>
   /** Depth, shared by both portraits, so they move as one */
   relief: HTMLImageElement | null
   /** Blurred silhouettes. R: formal, G: fun */
@@ -17,18 +19,21 @@ export interface Assets {
 }
 
 // Texture unit of each sampler in the scene shader
-const UNITS = [
-  'uTrail',
-  'uImgFormal',
-  'uImgFun',
-  'uRelief',
-  'uShadow',
-  'uWordFormal',
-  'uWordFun',
-]
+const UNITS = ['uTrail', 'uImgFormal', 'uImgFun', 'uRelief', 'uShadow', 'uWordFormal', 'uWordFun']
 
 const rgb = (hex: string) =>
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number]
+
+function contextOf(canvas: HTMLCanvasElement): GL {
+  const options = { alpha: false, antialias: false }
+  const gl = canvas.getContext('webgl2', options) ?? canvas.getContext('webgl', options)
+  if (!gl) throw new Error('WebGL unavailable')
+  return gl as GL
+}
+
+/** The slow part of starting, done in the background before `new LiquidGL` on the same canvas. */
+export const prepareGL = async (canvas: HTMLCanvasElement) =>
+  prepare(contextOf(canvas), [SCENE, ...FLUID])
 
 export class LiquidGL {
   private gl: GL
@@ -44,10 +49,7 @@ export class LiquidGL {
     private canvas: HTMLCanvasElement,
     assets: Assets,
   ) {
-    const options = { alpha: false, antialias: false }
-    const gl: GL | null =
-      (canvas.getContext('webgl2', options) ?? canvas.getContext('webgl', options)) as GL | null
-    if (!gl) throw new Error('WebGL unavailable')
+    const gl = contextOf(canvas)
     this.gl = gl
     // every program of this class and of the mask reads the same triangle
     this.quad = gl.createBuffer()!

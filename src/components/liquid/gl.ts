@@ -4,6 +4,47 @@ import { VERTEX } from './shaders'
 
 export type GL = WebGLRenderingContext | WebGL2RenderingContext
 
+/** Programs started by prepare(), waiting for the Program that needs them */
+const prepared = new WeakMap<GL, Map<string, WebGLProgram>>()
+
+/** Starts compiling and linking; asking for the result is what makes the page wait. */
+function link(gl: GL, fragment: string) {
+  const program = gl.createProgram()!
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, VERTEX],
+    [gl.FRAGMENT_SHADER, fragment],
+  ] as const) {
+    const shader = gl.createShader(type)!
+    gl.shaderSource(shader, source)
+    gl.compileShader(shader)
+    gl.attachShader(program, shader)
+    gl.deleteShader(shader) // freed with the program
+  }
+  gl.bindAttribLocation(program, 0, 'aPos')
+  gl.linkProgram(program)
+  return program
+}
+
+const pause = () => new Promise((done) => setTimeout(done, 16))
+
+/** Lets the driver build the programs in the background, or else one at a time between frames. */
+export async function prepare(gl: GL, fragments: string[]) {
+  const parallel = gl.getExtension('KHR_parallel_shader_compile')
+  const programs = new Map<string, WebGLProgram>()
+  for (const fragment of fragments) {
+    const program = link(gl, fragment)
+    programs.set(fragment, program)
+    if (parallel) continue
+    gl.getProgramParameter(program, gl.LINK_STATUS)
+    await pause()
+  }
+  const busy = () =>
+    parallel &&
+    [...programs.values()].some((p) => !gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR))
+  for (let tries = 0; tries < 200 && busy(); tries++) await pause()
+  prepared.set(gl, programs)
+}
+
 export class Program {
   private id: WebGLProgram
   private uniforms = new Map<string, WebGLUniformLocation | null>()
@@ -12,19 +53,8 @@ export class Program {
     private gl: GL,
     fragment: string,
   ) {
-    const program = gl.createProgram()!
-    for (const [type, source] of [
-      [gl.VERTEX_SHADER, VERTEX],
-      [gl.FRAGMENT_SHADER, fragment],
-    ] as const) {
-      const shader = gl.createShader(type)!
-      gl.shaderSource(shader, source)
-      gl.compileShader(shader)
-      gl.attachShader(program, shader)
-      gl.deleteShader(shader) // freed with the program
-    }
-    gl.bindAttribLocation(program, 0, 'aPos')
-    gl.linkProgram(program)
+    const program = prepared.get(gl)?.get(fragment) ?? link(gl, fragment)
+    prepared.get(gl)?.delete(fragment)
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       throw new Error(gl.getProgramInfoLog(program) ?? 'shader failed')
     }

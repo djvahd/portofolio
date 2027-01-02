@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from './useReducedMotion'
 
 /**
  * Sets --p on every [data-scrub] inside the element, from 0 when its top edge reaches `from`

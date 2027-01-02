@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
-import type { MotionValue } from 'framer-motion'
+import { useLayoutEffect, useRef, type FocusEvent } from 'react'
+import type { Signal } from '../signal'
 import type { Lang } from '../types'
 import { cardOf, cardPose, HOLD } from './cardPose'
 import { IdCard } from './IdCard'
@@ -10,7 +10,7 @@ import { Swing } from './swing'
 const UNSEEN = 0.002
 
 /** The formal side's opening: the hero shrinks into the photo of an ID card, which then hangs free. */
-export function CardScene({ lang, settle }: { lang: Lang; settle: MotionValue<number> }) {
+export function CardScene({ lang, settle }: { lang: Lang; settle: Signal }) {
   const scene = useRef<HTMLDivElement>(null)
   const layer = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
@@ -81,8 +81,18 @@ export function CardScene({ lang, settle }: { lang: Lang; settle: MotionValue<nu
     }
   }, [settle])
 
+  /** The Tab key can reach the card while the hero still hides it: go to where it hangs free. */
+  const bringIn = (e: FocusEvent) => {
+    const root = scene.current!.closest('.stage')!
+    const { top } = root.getBoundingClientRect()
+    const free = 0.9 * scene.current!.clientHeight
+    if (-top < free && e.target.matches(':focus-visible')) {
+      window.scrollTo({ top: top + window.scrollY + free, behavior: 'instant' })
+    }
+  }
+
   return (
-    <div ref={scene} className="cardscene">
+    <div ref={scene} className="cardscene" onFocus={bringIn}>
       <IdCard lang={lang} box={card} swing={swing} />
       <div ref={layer} className="cardscene-hero" aria-hidden="true">
         <img src="/images/hero-formal.webp" alt="" width={1024} height={1296} />

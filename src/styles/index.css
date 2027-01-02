@@ -5,7 +5,7 @@
 
 @layer base {
   html {
-    position: relative; /* framer-motion measures scroll offsets against it */
+    position: relative; /* sections measure their place against it */
     background: var(--bg);
     /* The page still scrolls; only the bar is hidden */
     scrollbar-width: none;

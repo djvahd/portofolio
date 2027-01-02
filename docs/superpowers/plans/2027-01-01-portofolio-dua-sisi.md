@@ -332,9 +332,11 @@ src/
 **Selesai jika:** `/?sisi=formal` langsung terbuka di sisi formal dan CV bisa diunduh dalam satu klik.
 
 ### Tahap 4: poles
-- [ ] Tanda tangan asli menggantikan `SIGNATURE_PATH`.
-- [ ] Perbarui judul, deskripsi, gambar Open Graph, dan alamat canonical. Canonical sekarang masih `adriel-portofolio.pages.dev`.
-- [ ] Cek Lighthouse, keyboard, dan reduced motion.
+- [x] Tanda tangan: paraf lama tetap dipakai (pilihan Adriel, 2 Januari), satu warna merah.
+- [x] Judul, deskripsi, gambar Open Graph, dan alamat canonical (`adrielharjanto.is-a.dev`).
+- [x] Cek Lighthouse, keyboard, dan reduced motion.
+- [x] Splash: paraf tergambar, tampil 5 detik (permintaan Adriel, 2 Januari).
+- [ ] Sisi formal lebih lengkap dan lebih dekat ke gaya Kenza. Bahan di `docs/catatan-referensi-formal.md`, belum dibangun.
 
 ### Tahap 5: README GitHub
 - [ ] Kartu SVG animasi dengan gaya yang sama, digambar ulang tiap hari oleh GitHub Action.
