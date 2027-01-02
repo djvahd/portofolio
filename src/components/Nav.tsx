@@ -48,8 +48,10 @@ export function Nav({
       setAway(next)
     }
     const update = () => {
-      setBar(!!document.getElementById('top') && !heroOnScreen())
       const y = window.scrollY
+      // The hero stays pinned under the stories and the CV, long after it has shrunk away
+      const past = !heroOnScreen() || y > window.innerHeight * 0.8
+      setBar(!!document.getElementById('top') && past)
       turn = hidden ? Math.max(turn, y) : Math.min(turn, y)
       if (y < window.innerHeight * 0.05) put(false)
       else if (!hidden && y - turn > HIDE_AFTER) put(true)
@@ -71,14 +73,12 @@ export function Nav({
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b text-ink transition duration-300 has-[:focus-visible]:translate-y-0 ${
+      className={`fixed inset-x-0 top-0 z-50 text-ink transition duration-300 has-[:focus-visible]:translate-y-0 ${
         away ? '-translate-y-full' : ''
       } ${
         bar
-          ? side === 'fun'
-            ? 'border-transparent bg-[color-mix(in_srgb,#f7f7fa_94%,transparent)]'
-            : 'border-line bg-[color-mix(in_srgb,var(--ground)_85%,transparent)] backdrop-blur'
-          : 'border-transparent'
+          ? 'bg-[color-mix(in_srgb,#f7f7fa_94%,transparent)]'
+          : ''
       }`}
     >
       <div className="flex items-center justify-between gap-2 px-4 py-2 sm:px-7">

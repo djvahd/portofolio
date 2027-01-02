@@ -326,8 +326,8 @@ src/
 **Selesai jika:** klien bisa sampai ke form dari bagian mana pun dengan satu klik, dan form terkirim.
 
 ### Tahap 3: sisi formal
-- [ ] Bagian yang sama versi formal, meja kerja sebagai ilustrasi 2D SVG.
-- [ ] `SideSwitch` membalik sisi tanpa kehilangan posisi.
+- [x] Bagian yang sama versi formal, meja kerja sebagai ilustrasi 2D SVG.
+- [x] `SideSwitch` membalik sisi tanpa kehilangan posisi.
 
 **Selesai jika:** `/?sisi=formal` langsung terbuka di sisi formal dan CV bisa diunduh dalam satu klik.
 

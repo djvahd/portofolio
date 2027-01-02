@@ -1,20 +1,22 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { useMotionValue } from 'framer-motion'
-import { About } from './components/About'
-import { Contact } from './components/Contact'
 import { LiquidHero } from './components/LiquidHero'
 import { heroAtRest, Nav } from './components/Nav'
-import { Projects } from './components/Projects'
 import { ScrollProgress } from './components/ScrollProgress'
 import { SideSweep } from './components/SideSweep'
 import { ui } from './data/ui'
 import { useLanguage } from './hooks/useLanguage'
+import { usePlaceKeeper } from './hooks/usePlaceKeeper'
 import { useSide } from './hooks/useSide'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
 import { HeroStage } from './stage/HeroStage'
 import type { Side } from './types'
 
-const FunSide = lazy(() => import('./sides/fun/FunSide'))
+const load = {
+  fun: () => import('./sides/fun/FunSide'),
+  formal: () => import('./sides/formal/FormalSide'),
+}
+const Below = { fun: lazy(load.fun), formal: lazy(load.formal) }
 
 type Point = { x: number; y: number }
 
@@ -26,6 +28,8 @@ export default function App() {
   // A ref, not the state: two clicks can land before React re-renders
   const sweeping = useRef(false)
   const settle = useMotionValue(0)
+  const rememberPlace = usePlaceKeeper(side)
+  const Rest = Below[side]
   useSmoothScroll()
 
   function changeSide(to: Side, from: Point) {
@@ -37,6 +41,7 @@ export default function App() {
       return
     }
     sweeping.current = true
+    load[to]().catch(() => {}) // ready by the time the circle covers the page
     setOrigin(null)
     setSweep({ to, origin: from })
   }
@@ -62,25 +67,19 @@ export default function App() {
             settle={settle}
           />
         </HeroStage>
-        {side === 'fun' ? (
-          // The tall placeholder keeps the page from jumping to the top while the side loads
-          <Suspense fallback={<div className="min-h-[400vh]" />}>
-            <FunSide lang={lang} />
-          </Suspense>
-        ) : (
-          // Written in English until the next stage translates it
-          <div lang="en">
-            <Projects />
-            <About />
-            <Contact />
-          </div>
-        )}
+        {/* The tall placeholder keeps the page from jumping to the top while the side loads */}
+        <Suspense fallback={<div className="min-h-[400vh]" />}>
+          <Rest lang={lang} />
+        </Suspense>
       </main>
       {sweep && (
         <SideSweep
           to={sweep.to}
           origin={sweep.origin}
-          onCover={() => setSide(sweep.to)}
+          onCover={() => {
+            rememberPlace()
+            setSide(sweep.to)
+          }}
           onDone={() => {
             sweeping.current = false
             setSweep(null)

@@ -31,13 +31,12 @@ describe('Nav', () => {
   it('is clear over the hero and a bar once the page is past it', () => {
     const { container } = render(<Nav {...props} />)
     const header = container.querySelector('header')
-    expect(header?.className).not.toContain('backdrop-blur')
+    expect(header?.className).not.toContain('bg-')
     heroBottom = 20
     act(() => {
       window.dispatchEvent(new Event('scroll'))
     })
-    expect(header?.className).toContain('backdrop-blur')
-    expect(header?.className).toContain('border-line')
+    expect(header?.className).toContain('bg-')
   })
 
   it('goes away on the way down and comes back on the way up or for the mouse', () => {

@@ -3,6 +3,8 @@ import { useReducedMotion, type MotionValue } from 'framer-motion'
 import { MOVING_LINE, story } from '../data/story'
 import type { Lang } from '../types'
 import { END, frameOf, isStacked, poseAt, SPOTS, UNIT } from './pose'
+import { CardScene } from './CardScene'
+import { Cv } from './Cv'
 import { WorkStrip } from './WorkStrip'
 import './stage.css'
 
@@ -14,7 +16,7 @@ const SIGNATURE =
 const UNSEEN = 0.002
 
 interface Props {
-  /** The story below the hero belongs to the fun side */
+  /** On the fun side; otherwise the formal one */
   on: boolean
   lang: Lang
   /** Tells the live hero how far to level out before the still portrait takes its place */
@@ -69,7 +71,8 @@ function Chapters({ lang }: { lang: Lang }) {
 /**
  * Holds the hero in place while the page scrolls. On the fun side the hero shrinks into a frame,
  * the frame moves aside, the picture inside it zooms from badge to badge, and the same frame
- * ends up as the first card of the projects, which pass sideways.
+ * ends up as the first card of the projects, which pass sideways. On the formal side it becomes
+ * the photo of an ID card (CardScene), and the CV passes beside it.
  */
 export function HeroStage({ on, lang, settle, children }: Props) {
   const reduced = useReducedMotion()
@@ -191,7 +194,11 @@ export function HeroStage({ on, lang, settle, children }: Props) {
 
   // The large picture is decoded before the first scroll needs it
   useEffect(() => {
-    if (moving) pin.current?.querySelector<HTMLImageElement>('.stage-photo img')?.decode?.().catch(() => {})
+    if (moving)
+      pin.current
+        ?.querySelector<HTMLImageElement>('.stage-photo img')
+        ?.decode?.()
+        .catch(() => {})
   }, [moving])
 
   /** Tabbing to a card outside the window scrolls the page to where the row shows it. */
@@ -202,45 +209,50 @@ export function HeroStage({ on, lang, settle, children }: Props) {
   }
 
   return (
-    <div ref={track} className="stage" data-side={on ? 'fun' : undefined}>
-      <div ref={pin} className={moving ? 'stage-pin' : undefined}>
-        <div ref={hero}>{children}</div>
-        {on && (
-          <section
-            id="about"
-            aria-labelledby="about-title"
-            className={moving ? 'stage-scene' : 'stage-still'}
-          >
-            <h2 id="about-title" className="sr-only">
-              {story.title[lang]}
-            </h2>
-            {moving && (
-              <p aria-hidden="true" className="stage-line">
-                {Array.from({ length: 6 }, (_, i) => (
-                  <span key={i}>{MOVING_LINE}</span>
-                ))}
-              </p>
-            )}
-            <div className="stage-frame">
-              <div className="stage-photo">
-                <Portrait alt={story.portraitAlt[lang]} />
+    <div ref={track} className="stage" data-side={on ? 'fun' : 'formal'}>
+      <div className={on ? 'stage-hold' : 'stage-hold stage-hold-card'}>
+        <div ref={pin} className={reduced ? undefined : 'stage-pin'}>
+          <div ref={hero}>{children}</div>
+          {on && (
+            <section
+              id="about"
+              aria-labelledby="about-title"
+              className={moving ? 'stage-scene' : 'stage-still'}
+            >
+              <h2 id="about-title" className="sr-only">
+                {story.title[lang]}
+              </h2>
+              {moving && (
+                <p aria-hidden="true" className="stage-line">
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <span key={i}>{MOVING_LINE}</span>
+                  ))}
+                </p>
+              )}
+              <div className="stage-frame">
+                <div className="stage-photo">
+                  <Portrait alt={story.portraitAlt[lang]} />
+                </div>
               </div>
-            </div>
-            {moving && (
-              <svg aria-hidden="true" viewBox="0 0 1180 775" className="stage-sign">
-                <path d={SIGNATURE} pathLength={1} className="stage-sign-edge" />
-                <path d={SIGNATURE} pathLength={1} />
-              </svg>
-            )}
-            <Chapters lang={lang} />
-            {moving && (
-              <div onFocus={bringIn}>
-                <WorkStrip lang={lang} />
-              </div>
-            )}
-          </section>
-        )}
+              {moving && (
+                <svg aria-hidden="true" viewBox="0 0 1180 775" className="stage-sign">
+                  <path d={SIGNATURE} pathLength={1} className="stage-sign-edge" />
+                  <path d={SIGNATURE} pathLength={1} />
+                </svg>
+              )}
+              <Chapters lang={lang} />
+              {moving && (
+                <div onFocus={bringIn}>
+                  <WorkStrip lang={lang} />
+                </div>
+              )}
+            </section>
+          )}
+          {!on && !reduced && <CardScene lang={lang} settle={settle} />}
+        </div>
+        {!on && !reduced && <div className="stage-spacer" />}
       </div>
+      {!on && <Cv lang={lang} still={!!reduced} />}
       {/* The row has no place of its own in the page: links to the work land here */}
       {moving && <div ref={anchor} id="work" className="stage-anchor" />}
       {on && !moving && <WorkStrip lang={lang} id="work" />}

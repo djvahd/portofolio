@@ -4,7 +4,7 @@ import { profile } from '../../data/profile'
 import type { Lang } from '../../types'
 import './contact.css'
 import { ContactPill } from './ContactPill'
-import { useScrub } from './useScrub'
+import { useScrub } from '../../hooks/useScrub'
 
 /** The last screen: a red sheet that opens from the bottom until it fills the window. */
 export function ContactFun({ lang }: { lang: Lang }) {

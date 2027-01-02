@@ -8,12 +8,14 @@ beforeEach(() => {
   mockMatchMedia((q) => q.includes('reduce'))
 })
 
-it('renders every section in order', () => {
+it('renders every section in order', async () => {
   render(<App />)
   expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+  await screen.findByRole('heading', { level: 2, name: 'Let’s talk' }) // loaded after the hero
   const h2s = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-  expect(h2s).toEqual(['Selected work', 'About', 'Contact'])
-  expect(screen.getAllByRole('article')).toHaveLength(8)
+  expect(h2s).toEqual(['About Adriel', 'On my desk', 'What I work with', 'Let’s talk'])
+  const ids = ['top', 'about', 'work', 'skills', 'contact'].map((id) => document.querySelectorAll(`#${id}`))
+  ids.forEach((found) => expect(found).toHaveLength(1))
 })
 
 it('offers a skip link in the chosen language', () => {

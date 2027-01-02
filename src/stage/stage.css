@@ -14,6 +14,18 @@
   /* clip, where it exists: focus cannot scroll it */
   overflow: clip;
 }
+/* The pin normally holds for the whole stage. On a phone the card's hold ends before the CV. */
+.stage-hold {
+  display: contents;
+}
+.stage-spacer {
+  height: var(--hold);
+}
+@media (max-width: 767px), (orientation: portrait) {
+  .stage-hold-card {
+    display: block;
+  }
+}
 .stage-anchor {
   position: absolute;
   scroll-margin: 0;

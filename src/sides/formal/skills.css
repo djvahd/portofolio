@@ -1,0 +1,50 @@
+.tools {
+  background: #f7f7fa;
+  color: var(--ink);
+  padding: 16vh max(5vw, calc((100vw - 1480px) / 2)) 12vh;
+}
+.tools h2 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(2.25rem, 4.4vw, 4.75rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin-bottom: 7vh;
+}
+.tools div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: 3vw;
+  padding: 2.6vh 0;
+}
+.tools h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(1rem, 1.3vw, 1.3rem);
+  letter-spacing: -0.02em;
+  line-height: 1.9;
+}
+.tools p {
+  font-size: clamp(1.5rem, 2.7vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  color: transparent;
+  background: linear-gradient(
+    90deg,
+    var(--ink) calc(var(--p, 1) * 115% - 15%),
+    #dddde5 calc(var(--p, 1) * 115%)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+@media (max-width: 767px), (orientation: portrait) {
+  .tools {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .tools div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

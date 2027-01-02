@@ -1,0 +1,71 @@
+.talk {
+  height: 190vh;
+  background: #f7f7fa;
+  color: var(--ink);
+}
+.talk-screen {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100vh;
+  height: 100svh;
+  min-height: 480px;
+  padding: 0 max(5vw, calc((100vw - 1480px) / 2));
+  overflow: hidden;
+  overflow: clip;
+}
+.talk .idcard {
+  position: absolute;
+  right: max(10vw, calc((100vw - 1480px) / 2 + 5vw));
+  top: 0;
+}
+.talk h2 {
+  max-width: 4.6em;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(4rem, min(11.5vw, 24vh), 12rem);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+}
+.talk p {
+  max-width: 26em;
+  margin: 4vh 0 3.5vh;
+  font-size: clamp(1.0625rem, 1.4vw, 1.375rem);
+}
+.talk-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 30px;
+}
+.talk-links a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.talk small {
+  position: absolute;
+  bottom: 28px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.talk-still {
+  height: auto;
+}
+@media (max-width: 767px), (orientation: portrait) {
+  .talk {
+    height: auto;
+  }
+  .talk-screen {
+    padding: 0 20px;
+  }
+  .talk .idcard {
+    display: none;
+  }
+}

@@ -1,6 +1,6 @@
 import { skillsText } from '../../data/fun'
 import type { Lang } from '../../types'
-import { useScrub } from './useScrub'
+import { useScrub } from '../../hooks/useScrub'
 import './process.css'
 
 /** Four large words that fill with ink as they pass, then what can be ordered. */

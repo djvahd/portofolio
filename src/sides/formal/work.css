@@ -1,0 +1,169 @@
+.work {
+  position: relative;
+  height: 620vh;
+  background: #f7f7fa;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.work-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 5vw;
+  align-items: center;
+  padding: 0 max(5vw, calc((100vw - 1480px) / 2));
+  overflow: clip;
+  will-change: transform;
+}
+.work-desk {
+  position: relative;
+  height: min(74vh, 820px);
+  height: min(74svh, 820px);
+  background: var(--ground);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.work-desk svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.work-desk [data-cam] {
+  will-change: transform;
+}
+.work-desk image {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.work-desk image.on {
+  opacity: 1;
+}
+.work-drop {
+  opacity: var(--o, 1);
+  transform: translateY(calc((1 - var(--o, 1)) * -70px));
+}
+
+.work-list h2 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(2.25rem, 4.4vw, 4.75rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin-bottom: 3.5vh;
+}
+.work-list h3 {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1;
+  margin: 2vh 0 0.4vh;
+}
+.work-row {
+  display: block;
+  width: 100%;
+  padding: 0.28em 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+  font-size: clamp(1.2rem, 1.75vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: #85818d;
+  transition: color 0.3s;
+}
+.work-item.on .work-row,
+.work-row:hover,
+.work-row:focus-visible {
+  color: var(--ink);
+}
+.work-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s var(--ease-out);
+}
+.work-more > div {
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 1.45;
+  /* a closed panel leaves the Tab order once it has closed */
+  visibility: hidden;
+  transition: visibility 0s 0.4s;
+}
+.work-item.on .work-more {
+  grid-template-rows: 1fr;
+}
+.work-item.on .work-more > div {
+  visibility: visible;
+  transition: none;
+}
+.work-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 16px;
+}
+.work-foot a {
+  padding: 6px 0 10px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+.work-foot span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Without motion: nothing is pinned and every panel is open */
+.work.still {
+  height: auto;
+}
+.work.still .work-pin {
+  position: static;
+  height: auto;
+  align-items: start;
+  padding-top: 12vh;
+  padding-bottom: 8vh;
+}
+
+@media (max-width: 767px), (orientation: portrait) {
+  .work-pin {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 2.5vh;
+    padding: 0 20px;
+  }
+  /* the desk gives way to the list on short screens */
+  .work-desk {
+    height: clamp(120px, calc(100vh - 500px), 38vh);
+    height: clamp(120px, calc(100svh - 500px), 38svh);
+  }
+  .work-list h2 {
+    margin-bottom: 0.5vh;
+  }
+  .work-list h3 {
+    margin: 1.2vh 0 0;
+  }
+  .work-row {
+    font-size: 1.1rem;
+    padding: 0.16em 0;
+  }
+  .work-more > div {
+    font-size: 15px;
+  }
+  .work.still .work-desk {
+    height: 38vh;
+    height: 38svh;
+  }
+}

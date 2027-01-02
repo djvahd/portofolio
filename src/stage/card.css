@@ -1,0 +1,149 @@
+/* Everything is a share of --card-w, as in cardPose.ts, so the hero lands exactly on the photo */
+.idcard {
+  position: relative;
+  width: var(--card-w);
+  padding-top: var(--card-top);
+  transform-origin: 50% 0;
+  will-change: translate, rotate;
+}
+.idcard-strap {
+  position: absolute;
+  left: 50%;
+  top: -300px; /* more strap than can be seen, for when the card swings */
+  width: 74px;
+  height: calc(var(--card-top) + 318px);
+  transform: translateX(-50%);
+  fill: var(--accent);
+}
+.idcard-body {
+  position: relative;
+  height: calc(var(--card-w) / 0.68);
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-out);
+}
+.idcard-body.turned {
+  transform: rotateY(180deg);
+}
+.idcard-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgb(29 24 28 / 0.12),
+    0 24px 48px -20px rgb(29 24 28 / 0.25);
+  backface-visibility: hidden;
+}
+.idcard-slot {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--card-w) * 0.03);
+  width: 52px;
+  height: 10px;
+  margin-left: -26px;
+  border-radius: 9px;
+  background: #f0f0f4;
+  box-shadow: inset 0 1px 2px rgb(29 24 28 / 0.25);
+}
+.idcard-photo {
+  position: absolute;
+  left: 5%;
+  top: calc(var(--card-w) * 0.094);
+  width: 90%;
+  height: calc(var(--card-w) * 0.912);
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e4e3e8;
+}
+.idcard-photo img {
+  position: absolute;
+  left: -6%;
+  top: 7%;
+  width: 112%;
+  max-width: none;
+  height: auto;
+}
+.idcard-who {
+  position: absolute;
+  left: 5.5%;
+  right: 5.5%;
+  bottom: 5%;
+}
+.idcard-who b {
+  display: block;
+  margin-bottom: 0.3em;
+  font-size: calc(var(--card-w) * 0.066);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.idcard-who span {
+  display: block;
+  color: var(--muted);
+  font-size: max(13px, calc(var(--card-w) * 0.041));
+  line-height: 1.35;
+}
+.idcard-back {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  margin: 0;
+  padding: 28px 24px;
+  transform: rotateY(180deg);
+}
+.idcard-back dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.idcard-back dd {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.idcard-press {
+  position: absolute;
+  inset: var(--card-top) 0 0;
+  border-radius: 16px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.idcard-press:active {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+  .idcard-body {
+    transition: none;
+  }
+}
+
+/* The hero on its way to the card */
+.cardscene {
+  position: absolute;
+  inset: 0;
+  background: var(--page);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+.cardscene .idcard {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.cardscene-hero {
+  position: absolute;
+  inset: 0;
+  background: #e4e3e8;
+  pointer-events: none;
+}
+.cardscene-hero img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  height: auto;
+  transform-origin: 0 0;
+  will-change: transform;
+}

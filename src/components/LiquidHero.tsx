@@ -194,7 +194,10 @@ export function LiquidHero({ side, chosen, lang, origin, onChoose, settle }: Pro
     const fonts = Promise.all(
       SIDES.map((s) => document.fonts?.load(fontOf(s, 100), WORDS[s])),
     ).catch(() => {})
-    fonts.then(() => alive && resize())
+    const redraw = () => alive && resize()
+    fonts.then(redraw)
+    // The stylesheet itself can be late: then the line above found no font to wait for
+    document.fonts?.addEventListener?.('loadingdone', redraw)
     // Listen on the window: a fixed header overlaps the hero
     window.addEventListener('pointermove', onPointer, { passive: true })
     el.addEventListener('touchstart', onTouch, { passive: true })
@@ -223,6 +226,7 @@ export function LiquidHero({ side, chosen, lang, origin, onChoose, settle }: Pro
       window.removeEventListener('keydown', onInput)
       window.removeEventListener('wheel', onInput)
       document.documentElement.removeEventListener('pointerleave', onLeave)
+      document.fonts?.removeEventListener?.('loadingdone', redraw)
       document.removeEventListener('visibilitychange', onVisibility)
       sizes?.disconnect()
       seen.disconnect()
